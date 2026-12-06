@@ -1,0 +1,8 @@
+{
+  "name": "Property Group Buying",
+  "description": "Shared Dreams. Smart Ownership. Join 3–7 like-minded homebuyers in the same project and negotiate directly with developers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
