@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUp, Building2, Home, Search, User, Users } from 'lucide-react';
+import { ArrowUp, Bot, Building2, Home, Search, User, Users } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { SITE_CONFIG } from '../../config/siteConfig';
 import { storageService } from '../../services/storageService';
 import { useAppContext } from '../../context/AppContext';
+import { AIChatWidget } from '../chat/AIChatWidget';
 
 export function FloatingActions() {
   const [showTop, setShowTop] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [cookieChoice, setCookieChoice] = useState<'accepted' | 'rejected' | null>(() =>
     storageService.getCookieConsent()
   );
@@ -27,9 +29,12 @@ export function FloatingActions() {
 
   return (
     <>
+      {/* Multi-turn Gemini AI Advisor Drawer */}
+      <AIChatWidget isOpen={chatOpen} onClose={() => setChatOpen(false)} />
+
       {/* Cookie Consent Notice */}
       <AnimatePresence>
-        {cookieChoice === null && (
+        {cookieChoice === null && !chatOpen && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -61,7 +66,7 @@ export function FloatingActions() {
         )}
       </AnimatePresence>
 
-      {/* Always-visible CALL NOW (left) & WhatsApp (right) */}
+      {/* Always-visible CALL NOW (left) & AI Chat + WhatsApp (right) */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[4.6rem] md:bottom-4 z-40 flex items-center justify-between px-3 sm:px-6">
         {/* Bottom-Left: CALL NOW Pill */}
         <a
@@ -73,8 +78,8 @@ export function FloatingActions() {
           <span className="whitespace-nowrap">CALL NOW</span>
         </a>
 
-        {/* Bottom-Right: Back to Top + WhatsApp Icon Button */}
-        <div className="pointer-events-auto flex items-center gap-2.5">
+        {/* Bottom-Right: Back to Top + AI Advisor Toggle + WhatsApp Icon Button */}
+        <div className="pointer-events-auto flex items-center gap-2">
           <AnimatePresence>
             {showTop && (
               <motion.button
@@ -91,6 +96,21 @@ export function FloatingActions() {
             )}
           </AnimatePresence>
 
+          <button
+            type="button"
+            onClick={() => setChatOpen((o) => !o)}
+            aria-expanded={chatOpen}
+            aria-label="Open Property AI Advisor Chat"
+            className={`inline-flex h-11 md:h-12 items-center gap-1.5 rounded-full border px-3.5 sm:px-4 text-xs font-bold shadow-[0_6px_18px_rgba(7,61,43,0.3)] transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer ${
+              chatOpen
+                ? 'border-[#073D2B] bg-white text-[#073D2B]'
+                : 'border-[#C7A45B]/80 bg-[#073D2B] text-[#E8C56E]'
+            }`}
+          >
+            <Bot className="h-4 w-4 shrink-0" />
+            <span>AI Chat</span>
+          </button>
+
           <a
             href={SITE_CONFIG.contact.whatsappHref}
             target="_blank"
@@ -106,7 +126,7 @@ export function FloatingActions() {
         </div>
       </div>
 
-      {/* Mobile Floating Dock Bar (matching reference bottom capsule in Property Group Buying colors) */}
+      {/* Mobile Floating Dock Bar */}
       <nav
         aria-label="Mobile quick navigation"
         className="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-40 flex md:hidden items-center gap-1 rounded-full border border-[#073D2B]/15 bg-white/95 backdrop-blur-md px-2.5 py-1.5 shadow-[0_10px_28px_rgba(7,61,43,0.2)]"
