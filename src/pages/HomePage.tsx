@@ -16,7 +16,7 @@ import {
 import { AnimatePresence, motion, useInView } from 'motion/react';
 import { SITE_CONFIG } from '../config/siteConfig';
 import { SAMPLE_PROPERTIES } from '../data/propertiesData';
-import { CASE_STUDIES, DEVELOPER_PARTNERS } from '../data/platformData';
+import { CASE_STUDIES, DEVELOPER_PARTNERS, FAQ_ITEMS } from '../data/platformData';
 import { useAppContext } from '../context/AppContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { PropertySearchBar } from '../components/home/PropertySearchBar';
@@ -50,7 +50,7 @@ const HERO_HIGHLIGHT_SLIDES = [
     headline: 'Legally vetted & transparent deals',
     description:
       'Every property is vetted against sanctioned master plans and RERA records, backed by direct developer agreements.',
-    image: SITE_CONFIG.images.masterPlanAerial,
+    image: SITE_CONFIG.images.luxuryAerial,
     imageCaption: 'Master Plan Checked',
     icon: 'shield' as const,
   },
@@ -61,7 +61,7 @@ const HERO_HIGHLIGHT_SLIDES = [
     headline: 'Get 5–10% Extra Group Discount*',
     description:
       'Join fellow homebuyers in the same residential project and negotiate collectively while buying your own apartment.',
-    image: SITE_CONFIG.images.skylineResidences,
+    image: SITE_CONFIG.images.luxuryTowers,
     imageCaption: 'Collective Negotiation',
     icon: 'users' as const,
   },
@@ -72,7 +72,7 @@ const HERO_HIGHLIGHT_SLIDES = [
     headline: 'Zero hidden markups, real savings',
     description:
       'We pass back our brokerage as extra member savings (illustrative terms per project) so you buy smarter.',
-    image: SITE_CONFIG.images.penthouseInterior,
+    image: SITE_CONFIG.images.luxuryLiving,
     imageCaption: 'Direct Savings',
     icon: 'growth' as const,
   },
@@ -109,7 +109,7 @@ function HeroHighlightCarousel() {
         onClick={() => setActiveSlide((s) => (s + 1) % HERO_HIGHLIGHT_SLIDES.length)}
         role="region"
         aria-label="Platform key assurances"
-        className="relative overflow-hidden rounded-2xl border border-[#073D2B]/14 bg-gradient-to-br from-[#E9F1EC] via-[#F2F6F1] to-[#FBF6E8] p-5 sm:p-7 shadow-xs cursor-pointer select-none"
+        className="relative overflow-hidden rounded-2xl border border-[#EAE8F2] bg-gradient-to-br from-[#F7F5FF] via-white to-[#F0EDFF] p-5 sm:p-7 shadow-[0_14px_38px_-16px_rgba(53,32,143,0.14)] cursor-pointer select-none"
       >
         <AnimatePresence mode="wait">
           <motion.div
@@ -121,24 +121,24 @@ function HeroHighlightCarousel() {
             className="grid grid-cols-12 items-center gap-3 sm:gap-6"
           >
             <div className="col-span-7 sm:col-span-7 space-y-2">
-              <h2 className="font-serif text-lg sm:text-2xl font-bold text-[#073D2B] leading-tight">
+              <div className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#7048E8] uppercase">
+                {current.eyebrow}
+              </div>
+              <h2 className="font-display text-lg sm:text-2xl font-bold text-[#21165C] leading-tight">
                 {current.title}
               </h2>
-              <span className="inline-block rounded-md border border-[#16845B]/50 bg-white/80 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold tracking-wider text-[#073D2B] uppercase">
-                {current.eyebrow}
-              </span>
-              <p className="text-sm sm:text-lg font-bold leading-snug text-[#16845B]">
+              <p className="text-sm sm:text-lg font-bold leading-snug text-[#35208F]">
                 {current.headline}
               </p>
-              <p className="text-xs sm:text-sm leading-relaxed text-[#17251F]/80 max-w-xl">
+              <p className="text-xs sm:text-sm leading-relaxed text-[#666579] max-w-xl">
                 {current.description}
               </p>
             </div>
 
-            {/* Right: Framed Property Image + Animated Floating Pedestal Emblem */}
+            {/* Right: Framed Property Image + Animated Floating Crest */}
             <div className="col-span-5 flex flex-col items-center justify-center relative">
-              <div className="relative flex flex-col items-center w-full max-w-[180px]">
-                <div className="relative h-24 w-full sm:h-28 overflow-hidden rounded-2xl border-2 border-[#C7A45B]/60 shadow-md bg-[#052F23]">
+              <div className="relative flex flex-col items-center w-full max-w-[190px]">
+                <div className="relative h-24 w-full sm:h-30 overflow-hidden rounded-2xl border border-[#E6DFFF] shadow-md bg-[#21165C]">
                   <motion.img
                     src={current.image}
                     alt={current.imageCaption}
@@ -146,10 +146,10 @@ function HeroHighlightCarousel() {
                     animate={{ scale: 1 }}
                     transition={{ duration: 0.6, ease: 'easeOut' }}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover opacity-85"
+                    className="h-full w-full object-cover opacity-90"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#052F23]/80 via-transparent to-transparent" />
-                  <span className="absolute bottom-1.5 left-2 right-2 text-[10px] font-semibold text-[#F7F3E3] truncate">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#21165C]/80 via-transparent to-transparent" />
+                  <span className="absolute bottom-1.5 left-2.5 right-2 text-[10px] font-semibold text-[#E6DFFF] truncate">
                     {current.imageCaption}
                   </span>
                 </div>
@@ -158,16 +158,16 @@ function HeroHighlightCarousel() {
                 <motion.div
                   animate={{ y: [0, -4, 0] }}
                   transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                  className="-mt-5 relative z-10 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border-2 border-[#C7A45B] bg-gradient-to-b from-[#16845B] to-[#073D2B] text-white shadow-lg"
+                  className="-mt-5 relative z-10 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border-2 border-white bg-purple-gradient text-white shadow-lg"
                 >
                   {current.icon === 'shield' && (
-                    <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6 text-[#F7F3E3]" />
+                    <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                   )}
                   {current.icon === 'users' && (
-                    <Users className="h-5 w-5 sm:h-6 sm:w-6 text-[#F7F3E3]" />
+                    <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                   )}
                   {current.icon === 'growth' && (
-                    <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-[#F7F3E3]" />
+                    <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                   )}
                 </motion.div>
               </div>
@@ -185,7 +185,7 @@ function HeroHighlightCarousel() {
             onClick={() => setActiveSlide(idx)}
             aria-label={`View highlight ${slide.title}`}
             className={`h-1.5 rounded-full transition-all cursor-pointer ${
-              idx === activeSlide ? 'w-6 bg-[#073D2B]' : 'w-1.5 bg-[#073D2B]/25'
+              idx === activeSlide ? 'w-6 bg-[#35208F]' : 'w-1.5 bg-[#35208F]/20'
             }`}
           />
         ))}
@@ -229,14 +229,14 @@ function AnimatedCounter({
   }, [inView, target]);
 
   return (
-    <div ref={ref} className="rounded-xl border border-[#073D2B]/12 bg-white p-5 text-center">
-      <div className="font-mono text-2xl sm:text-3xl font-bold text-[#073D2B] tabular-nums">
+    <div ref={ref} className="rounded-2xl border border-[#EAE8F2] bg-[#F8F7FF] p-5 text-center">
+      <div className="font-mono text-2xl sm:text-3xl font-bold text-[#35208F] tabular-nums">
         {prefix}
         {value}
         {suffix}
       </div>
-      <div className="mt-1.5 text-sm font-semibold text-[#17251F]">{label}</div>
-      <div className="mt-1 text-[11px] text-[#17251F]/60">{sublabel}</div>
+      <div className="mt-1.5 text-sm font-semibold text-[#21165C]">{label}</div>
+      <div className="mt-1 text-[11px] text-[#85839A]">{sublabel}</div>
     </div>
   );
 }
@@ -266,10 +266,10 @@ function PropertyCarouselRow({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#073D2B]">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#21165C]">
             {title}
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-[#17251F]/65">{subtitle}</p>
+          <p className="mt-1 text-xs sm:text-sm text-[#666579]">{subtitle}</p>
         </div>
         <div className="flex items-center gap-2.5">
           {canSlide && (
@@ -279,7 +279,7 @@ function PropertyCarouselRow({
                 onClick={() => setOffset((o) => Math.max(0, o - 1))}
                 disabled={offset === 0}
                 aria-label={`Previous ${title}`}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#073D2B]/20 bg-white text-[#073D2B] disabled:opacity-40 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EAE8F2] bg-white text-[#35208F] hover:bg-[#F7F5FF] disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -288,7 +288,7 @@ function PropertyCarouselRow({
                 onClick={() => setOffset((o) => Math.min(allInCategory.length - 3, o + 1))}
                 disabled={offset >= allInCategory.length - 3}
                 aria-label={`Next ${title}`}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#073D2B]/20 bg-white text-[#073D2B] disabled:opacity-40 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EAE8F2] bg-white text-[#35208F] hover:bg-[#F7F5FF] disabled:opacity-40 cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -298,14 +298,14 @@ function PropertyCarouselRow({
             <button
               type="button"
               onClick={() => setShowAll((s) => !s)}
-              className="rounded-full border border-[#073D2B]/20 bg-white px-4 py-1.5 text-xs font-semibold text-[#073D2B] hover:bg-[#073D2B] hover:text-white transition-colors cursor-pointer"
+              className="rounded-full border border-[#EAE8F2] bg-white px-4 py-1.5 text-xs font-semibold text-[#35208F] hover:bg-[#35208F] hover:text-white transition-colors cursor-pointer"
             >
               {showAll ? 'Show 3' : 'Load More'}
             </button>
           )}
           <Link
             to={`/properties?inventory=${category}`}
-            className="rounded-full border border-[#073D2B]/20 bg-white px-4 py-1.5 text-xs font-semibold text-[#073D2B] hover:bg-[#073D2B] hover:text-white transition-colors whitespace-nowrap"
+            className="rounded-full border border-[#EAE8F2] bg-white px-4 py-1.5 text-xs font-semibold text-[#35208F] hover:bg-[#35208F] hover:text-white transition-colors whitespace-nowrap"
           >
             view all ↗
           </Link>
@@ -324,7 +324,13 @@ function PropertyCarouselRow({
 export function HomePage() {
   useDocumentTitle(
     'Property Group Buying – Shared Dreams. Smart Ownership.',
-    'Join 3–7 like-minded buyers in the same residential project and negotiate directly with developers while every member buys their own apartment.'
+    'Join 3–7 like-minded buyers in the same residential project and negotiate directly with developers while every member buys their own apartment.',
+    {
+      faqItems: FAQ_ITEMS.slice(0, 6).map((f) => ({
+        question: f.question,
+        answer: f.answer,
+      })),
+    }
   );
 
   const { openEnquiryModal, openGroupJoinModal } = useAppContext();
@@ -339,110 +345,125 @@ export function HomePage() {
   };
 
   return (
-    <main className="bg-[#F7F6EF] overflow-x-hidden">
-      {/* SECTION 1: HERO CARD + OVERLAPPING SEARCH PILL + POPULAR SEARCHES + HIGHLIGHT CAROUSEL */}
-      <section className="pt-3 pb-10 sm:pt-5 sm:pb-12 bg-[#F7F6EF]">
+    <main className="bg-white overflow-x-hidden">
+      {/* SECTION 1: LUXURY LAVENDER & ROYAL PURPLE HERO + ELEVATED SEARCH + POPULAR SEARCHES + HIGHLIGHT CAROUSEL */}
+      <section className="pt-4 pb-12 sm:pt-6 sm:pb-14 bg-hero-lavender">
         <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
-          {/* Forest Green Hero Card with Crosshair '+' Grid Pattern */}
+          {/* Hero Showcase Card with Soft Lavender Palette & Luxury Real Estate Architecture */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
-            className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#073D2B]/25 bg-gradient-to-br from-[#04281D] via-[#073D2B] to-[#0E543C] px-5 pt-6 pb-14 sm:px-10 sm:pt-10 sm:pb-16 lg:px-12 text-white shadow-xl"
+            className="glass-card relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#F7F5FF] via-[#F0EDFF] to-[#E6DFFF]/80 px-5 pt-7 pb-14 sm:px-10 sm:pt-11 sm:pb-16 lg:px-14 shadow-[0_24px_56px_-22px_rgba(53,32,143,0.22)]"
           >
-            {/* Architectural '+' Crosshair Pattern matching uploaded Hero layout */}
+            {/* Subtle Architectural Grid Accent */}
             <svg
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-40"
             >
               <defs>
-                <pattern id="heroCrossPattern" width="28" height="28" patternUnits="userSpaceOnUse">
+                <pattern id="heroLavenderGrid" width="32" height="32" patternUnits="userSpaceOnUse">
                   <path
-                    d="M 14 11 L 14 17 M 11 14 L 17 14"
+                    d="M 16 13 L 16 19 M 13 16 L 19 16"
                     fill="none"
-                    stroke="#C7A45B"
+                    stroke="#7048E8"
                     strokeWidth="1"
-                    strokeOpacity="0.6"
+                    strokeOpacity="0.22"
                   />
                 </pattern>
               </defs>
-              <rect width="100%" height="100%" fill="url(#heroCrossPattern)" />
+              <rect width="100%" height="100%" fill="url(#heroLavenderGrid)" />
             </svg>
 
-            {/* Architectural Building Visual on Bottom Right with subtle motion */}
+            {/* Luxury Residential Architecture Visual on Right */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 bottom-0 w-[56%] sm:w-[46%] lg:w-[40%] h-[58%] sm:h-[78%] lg:h-[88%] overflow-hidden"
+              className="pointer-events-none absolute right-0 top-0 bottom-0 w-full sm:w-[54%] lg:w-[52%] overflow-hidden"
             >
               <motion.img
-                src={SITE_CONFIG.images.towerFacade}
-                alt="Modern residential apartment building"
+                src={SITE_CONFIG.images.luxuryHero}
+                alt="Luxury contemporary villa and residential glass towers"
+                fetchPriority="high"
+                decoding="async"
+                sizes="(max-width: 640px) 100vw, 52vw"
                 referrerPolicy="no-referrer"
-                animate={{ scale: [1, 1.045, 1] }}
-                transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-                className="h-full w-full object-cover object-top opacity-75 sm:opacity-85 [mask-image:linear-gradient(to_top_left,black_55%,transparent_100%)]"
+                animate={{ scale: [1, 1.04, 1] }}
+                transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+                className="h-full w-full object-cover object-center opacity-25 sm:opacity-85 sm:[mask-image:linear-gradient(to_right,transparent_0%,black_34%,black_100%)]"
               />
             </div>
 
             <div className="relative z-10 max-w-xl space-y-4">
-              {/* Top Feature Pill */}
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E8C56E]/40 bg-white/12 px-3.5 py-1 text-[11px] sm:text-xs font-semibold text-[#F7F3E3] backdrop-blur-xs">
-                <Sparkles className="h-3.5 w-3.5 text-[#E8C56E]" />
+              {/* Top Eyebrow */}
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DFFF] bg-white/90 px-3.5 py-1 text-[11px] sm:text-xs font-semibold text-[#35208F] shadow-2xs">
+                <Sparkles className="h-3.5 w-3.5 text-[#7048E8]" />
                 <span>Group Power + Verified Audits</span>
               </div>
 
-              {/* Main Bold Headline */}
-              <h1 className="font-sans text-[2.1rem] sm:text-5xl lg:text-[3.4rem] font-extrabold leading-[1.06] tracking-tight text-white">
+              {/* Bold Poppins Headline */}
+              <h1 className="font-display text-[2.2rem] sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] tracking-tight text-[#21165C]">
                 Access Deals,
-                <span className="block text-[#E8C56E]">Buy Better</span>
+                <span className="block text-purple-gradient">Buy Better</span>
               </h1>
 
-              <p className="max-w-[78%] sm:max-w-md text-sm sm:text-lg font-medium leading-snug text-white/95">
-                Get <strong className="font-extrabold text-[#E8C56E]">Group Discounts</strong> +{' '}
-                100% verified brokerage savings on your dream home.
+              <p className="max-w-[92%] sm:max-w-md text-sm sm:text-lg font-medium leading-relaxed text-[#666579]">
+                Get <strong className="font-bold text-[#35208F]">Group Discounts</strong> + 100%
+                verified brokerage savings on your dream home.
               </p>
 
-              {/* Become Member Pill CTA */}
+              {/* Become Member Gradient Pill CTA + Direct Advisory Enquiry */}
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => openGroupJoinModal()}
-                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#F7F3E3] pl-5 pr-2 py-2 text-sm sm:text-base font-bold text-[#073D2B] shadow-lg transition-transform hover:scale-[1.02] cursor-pointer"
+                  className="group inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-purple-gradient pl-6 pr-2.5 py-2.5 text-sm sm:text-base font-bold text-white shadow-[0_14px_30px_-10px_rgba(56,35,165,0.6)] transition-transform hover:scale-[1.02] cursor-pointer"
                 >
                   <span>Become Member</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#073D2B] text-[#E8C56E] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#35208F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openEnquiryModal({
+                      type: 'enquiry',
+                      heading: 'Request Priority Group Advisory',
+                    })
+                  }
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#35208F]/20 bg-white/85 px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#21165C] backdrop-blur-md hover:bg-white cursor-pointer shadow-2xs"
+                >
+                  <span>Book Free Consultation</span>
                 </button>
               </div>
             </div>
           </motion.div>
 
-          {/* Overlapping Elevated Search Pill matching reference screenshot */}
+          {/* Overlapping Elevated Search Pill */}
           <form
             onSubmit={handleHeroSearch}
-            className="relative z-20 mx-1 sm:mx-auto -mt-7 max-w-3xl flex items-center gap-2 rounded-full border border-[#073D2B]/15 bg-white p-1.5 pl-4 shadow-[0_12px_28px_-8px_rgba(7,61,43,0.22)]"
+            className="glass-surface relative z-20 mx-1 sm:mx-auto -mt-7 max-w-3xl flex items-center gap-2 rounded-full! p-1.5 pl-4 shadow-[0_18px_42px_-12px_rgba(53,32,143,0.22)]"
           >
-            <Search className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-[#073D2B]" />
+            <Search className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-[#7048E8]" />
             <input
               type="text"
               value={heroQuery}
               onChange={(e) => setHeroQuery(e.target.value)}
               placeholder="Search Properties, City or Builder..."
               aria-label="Search Properties"
-              className="min-w-0 flex-1 bg-transparent text-xs sm:text-sm text-[#17251F] placeholder:text-[#17251F]/50 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-xs sm:text-sm text-[#17162B] placeholder:text-[#85839A] focus:outline-none"
             />
             <Link
               to="/properties"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#C7A45B]/55 bg-[#F7F6EF] px-3.5 py-1.5 text-xs font-semibold text-[#073D2B] hover:bg-[#EDE9D5] transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#EAE8F2] bg-[#F7F5FF] px-3.5 py-1.5 text-xs font-semibold text-[#35208F] hover:bg-[#F0EDFF] transition-colors whitespace-nowrap"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#16845B]" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#7048E8]" />
               <span>Filters</span>
             </Link>
             <button
               type="submit"
               aria-label="Search properties"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#073D2B] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-[#E8C56E] hover:bg-[#052F23] transition-colors cursor-pointer shrink-0"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-purple-gradient px-4 sm:px-5 text-xs sm:text-sm font-semibold text-white hover:opacity-95 transition-opacity cursor-pointer shrink-0"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Explore</span>
@@ -451,13 +472,13 @@ export function HomePage() {
 
           {/* Popular Searches Tag Strip */}
           <div className="mt-5 mx-auto max-w-3xl">
-            <p className="text-xs font-medium text-[#17251F]/70 mb-2">Popular Searches:</p>
+            <p className="text-xs font-medium text-[#666579] mb-2">Popular Searches:</p>
             <div className="flex flex-wrap gap-2">
               {POPULAR_SEARCHES.map((chip) => (
                 <Link
                   key={chip.label}
                   to={chip.to}
-                  className="rounded-full border border-[#073D2B]/15 bg-white px-3.5 py-1.5 text-xs font-medium text-[#17251F] hover:border-[#073D2B] hover:bg-[#073D2B] hover:text-white transition-colors"
+                  className="rounded-full border border-[#EAE8F2] bg-white px-3.5 py-1.5 text-xs font-medium text-[#35208F] hover:border-[#7048E8] hover:bg-[#35208F] hover:text-white transition-colors"
                 >
                   {chip.label}
                 </Link>
@@ -465,33 +486,33 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Swipeable Highlight Card Carousel (Safe & Secure / Buy as Group / Cashback) */}
+          {/* Swipeable Highlight Card Carousel */}
           <div className="mx-auto max-w-5xl">
             <HeroHighlightCarousel />
           </div>
 
-          {/* Compact Group & Cashback Value Cards + Gold Savings Summary */}
-          <div className="mt-6 mx-auto max-w-5xl rounded-2xl border border-[#073D2B]/15 bg-[#EAE7DA] p-4 sm:p-6 shadow-xs">
+          {/* Compact Group & Cashback Value Cards */}
+          <div className="mt-6 mx-auto max-w-5xl rounded-2xl border border-[#EAE8F2] bg-[#F0EDFF]/75 p-4 sm:p-6 shadow-2xs">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-bold text-[#17251F]">Buy as a Group</h2>
+                  <h2 className="font-display text-base font-bold text-[#21165C]">Buy as a Group</h2>
                   <button
                     type="button"
                     onClick={() => openGroupJoinModal()}
-                    className="rounded-full bg-[#073D2B] px-3 py-1 text-[11px] font-semibold text-[#E8C56E] hover:bg-[#052F23] cursor-pointer"
+                    className="rounded-full bg-purple-gradient px-3 py-1 text-[11px] font-semibold text-white hover:opacity-95 cursor-pointer"
                   >
                     Get 5–10% Extra Discount*
                   </button>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#17251F]/80">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#666579]">
                   Join 3–7 buyers in the same project and negotiate directly with the developer. Each member buys their own apartment.
                 </p>
               </div>
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-bold text-[#17251F]">Get 3–5% Cashback*</h2>
+                  <h2 className="font-display text-base font-bold text-[#21165C]">Get 3–5% Cashback*</h2>
                   <button
                     type="button"
                     onClick={() =>
@@ -500,12 +521,12 @@ export function HomePage() {
                         heading: 'Check Cashback & Group Terms',
                       })
                     }
-                    className="rounded-full bg-[#073D2B] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#052F23] cursor-pointer"
+                    className="rounded-full bg-[#21165C] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#35208F] cursor-pointer"
                   >
                     Illustrative offer
                   </button>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#17251F]/80">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#666579]">
                   We pass back our brokerage as extra savings (subject to eligibility and terms). On a ₹2 Cr home, savings are calculated per project.
                 </p>
               </div>
@@ -513,23 +534,23 @@ export function HomePage() {
           </div>
 
           <div className="mt-5 text-center space-y-2.5">
-            <div className="mx-auto inline-block rounded-2xl sm:rounded-full border border-[#C7A45B] bg-white px-4 py-2 sm:px-6 text-xs sm:text-sm font-medium text-[#17251F] shadow-2xs">
-              We have saved <strong className="font-bold">₹[XX] Cr</strong> for{' '}
-              <strong className="font-bold">[XXX]+</strong> families. Buyers save{' '}
-              <strong className="font-bold">[XX]%</strong> (illustrative placeholders pending audit).
+            <div className="mx-auto inline-block rounded-2xl sm:rounded-full border border-[#E6DFFF] bg-white px-4 py-2 sm:px-6 text-xs sm:text-sm font-medium text-[#17162B] shadow-2xs">
+              We have saved <strong className="font-bold text-[#35208F]">₹[XX] Cr</strong> for{' '}
+              <strong className="font-bold text-[#35208F]">[XXX]+</strong> families. Buyers save{' '}
+              <strong className="font-bold text-[#35208F]">[XX]%</strong> (illustrative placeholders pending audit).
             </div>
           </div>
         </div>
       </section>
 
       {/* SECTION 2: TRUST AND SAVINGS */}
-      <section className="py-10 bg-[#F7F6EF]">
+      <section className="py-10 bg-[#F8F7FF]">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="rounded-2xl border border-[#073D2B]/12 bg-white p-6 sm:p-8 text-center shadow-xs">
-            <p className="text-xs font-semibold tracking-wider text-[#16845B] uppercase">
+          <div className="rounded-2xl border border-[#EAE8F2] bg-white p-6 sm:p-8 text-center shadow-[0_12px_34px_-16px_rgba(33,22,92,0.12)]">
+            <p className="text-xs font-semibold tracking-wider text-[#7048E8] uppercase">
               Collective Savings Benchmarks (Illustrative Placeholders)
             </p>
-            <p className="mt-2 text-sm sm:text-base text-[#17251F]/80 max-w-2xl mx-auto">
+            <p className="mt-2 text-sm sm:text-base text-[#666579] max-w-2xl mx-auto">
               We negotiate directly with developers as a group, aiming for institutional pricing and passing our brokerage back to you as extra savings.
             </p>
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -559,10 +580,10 @@ export function HomePage() {
       </section>
 
       {/* SECTION 3: TRUSTED DEVELOPERS CAROUSEL */}
-      <section className="py-8 bg-white border-y border-[#073D2B]/10 overflow-hidden">
+      <section className="py-8 bg-white border-y border-[#EAE8F2] overflow-hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <p className="text-xs font-semibold tracking-wider text-[#073D2B]/70 uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#35208F] uppercase">
               Trusted Developer Marks (Reference Showcase)
             </p>
             <div className="flex items-center gap-2">
@@ -574,7 +595,7 @@ export function HomePage() {
                   )
                 }
                 aria-label="Previous developer logo"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#073D2B]/20 text-[#073D2B] hover:bg-[#F7F6EF] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EAE8F2] text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -582,7 +603,7 @@ export function HomePage() {
                 type="button"
                 onClick={() => setMarqueeOffset((o) => (o + 1) % DEVELOPER_PARTNERS.length)}
                 aria-label="Next developer logo"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#073D2B]/20 text-[#073D2B] hover:bg-[#F7F6EF] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EAE8F2] text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -598,12 +619,12 @@ export function HomePage() {
                   <Link
                     key={`${shifted.id}-${idx}`}
                     to={`/properties?developer=${encodeURIComponent(shifted.shortCode)}`}
-                    className="flex min-w-[165px] items-center justify-center gap-3 rounded-xl border border-[#073D2B]/10 bg-[#F7F6EF]/70 px-5 py-3 transition-colors hover:border-[#073D2B]/35 hover:bg-white"
+                    className="flex min-w-[165px] items-center justify-center gap-3 rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-5 py-3 transition-colors hover:border-[#7048E8]/45 hover:bg-[#F0EDFF]"
                   >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#073D2B] font-mono text-[10px] font-bold text-[#C7A45B]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-gradient font-mono text-[10px] font-bold text-white">
                       {shifted.shortCode.slice(0, 3)}
                     </span>
-                    <span className="font-serif text-sm font-bold text-[#073D2B]">
+                    <span className="font-display text-sm font-bold text-[#21165C]">
                       {shifted.shortCode}
                     </span>
                   </Link>
@@ -618,14 +639,14 @@ export function HomePage() {
       <RealPeopleGallerySection />
 
       {/* SECTION 5: SLEEK PROPERTY SEARCH BAR */}
-      <section className="py-8 bg-[#F7F6EF]">
+      <section className="py-8 bg-[#F8F7FF]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <PropertySearchBar navigateOnSubmit={true} />
         </div>
       </section>
 
-      {/* SECTION 6: 3 STACKED PROPERTY LISTING CATEGORIES (Matching PDF) */}
-      <section className="py-12 lg:py-16 bg-[#F7F6EF]">
+      {/* SECTION 6: 3 STACKED PROPERTY LISTING CATEGORIES */}
+      <section className="py-12 lg:py-16 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
           <PropertyCarouselRow
             title="Fast Selling · Ready to Move Properties"
@@ -648,7 +669,7 @@ export function HomePage() {
           <div className="pt-2 text-center">
             <Link
               to="/properties"
-              className="inline-flex items-center gap-2 rounded-full bg-[#073D2B] px-8 py-3.5 text-sm font-semibold text-white hover:bg-[#052F23] transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-purple-gradient px-8 py-3.5 text-sm font-semibold text-white shadow-[0_14px_30px_-10px_rgba(56,35,165,0.5)] hover:opacity-95 transition-opacity"
             >
               <span>View All Properties</span>
               <ArrowRight className="h-4 w-4" />
@@ -657,42 +678,42 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 7: MASTER PLAN COMPARISON + ZERO RISK ₹1450 BANNER (Matching PDF) */}
+      {/* SECTION 7: MASTER PLAN COMPARISON + ZERO RISK ₹1,000 BANNER */}
       <MasterPlanComparisonSection />
 
-      <section className="py-8 bg-white border-b border-[#073D2B]/10">
+      <section className="py-8 bg-[#F8F7FF] border-b border-[#EAE8F2]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[#16845B]/25 bg-[#F1F3F1] p-6 sm:p-8 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="glass-card rounded-2xl border border-[#E6DFFF] p-6 sm:p-8 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-[#073D2B]">
-                <CheckCircle2 className="h-5 w-5 text-[#16845B]" />
-                <h3 className="font-serif text-xl font-semibold">
+              <div className="flex items-center gap-2 text-[#21165C]">
+                <CheckCircle2 className="h-5 w-5 text-[#7048E8]" />
+                <h3 className="font-display text-xl font-bold">
                   Zero Risk. 100% Value.
                 </h3>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs text-[#17251F]/80">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs text-[#666579]">
                 <span>• Lifetime Access — use whenever you are ready to buy</span>
-                <span>• New sample project audits &amp; groups added regularly</span>
+                <span>• New project master plan audits &amp; groups added regularly</span>
                 <span>• Transparent brokerage terms — no hidden surprises</span>
-                <span>• Reference membership terms subject to confirmation</span>
+                <span>• Verified ₹1,000 INR one-time Premium Membership</span>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 shrink-0 border-t lg:border-t-0 lg:border-l border-[#073D2B]/12 pt-4 lg:pt-0 lg:pl-8">
+            <div className="flex flex-wrap items-center gap-5 shrink-0 border-t lg:border-t-0 lg:border-l border-[#EAE8F2] pt-4 lg:pt-0 lg:pl-8">
               <div>
-                <div className="text-[11px] font-medium text-[#17251F]/65">
-                  Illustrative access tier
+                <div className="text-[11px] font-medium text-[#666579]">
+                  Premium Membership
                 </div>
-                <div className="font-mono text-3xl font-bold text-[#073D2B] tabular-nums">
-                  ₹1450
+                <div className="font-mono text-3xl font-bold text-[#21165C] tabular-nums">
+                  {SITE_CONFIG.membership.illustrativeFeeLabel}
                 </div>
-                <div className="text-[11px] text-[#17251F]/60">One Time Payment (Demo)</div>
+                <div className="text-[11px] text-[#85839A]">One Time Payment (INR)</div>
               </div>
               <Link
                 to="/membership"
-                className="rounded-full bg-[#073D2B] px-6 py-3 text-sm font-semibold text-[#C7A45B] hover:bg-[#052F23] transition-colors whitespace-nowrap"
+                className="rounded-full bg-purple-gradient px-6 py-3 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap"
               >
-                Join Platform Now →
+                Join Membership ({SITE_CONFIG.membership.illustrativeFeeLabel}) →
               </Link>
             </div>
           </div>
@@ -702,13 +723,13 @@ export function HomePage() {
       {/* SECTION 8: PROPERTY VIDEO TOURS */}
       <VideoToursSection />
 
-      {/* SECTION 9: OUR TOP DEVELOPER PARTNERS (Circular Medallions matching PDF) */}
-      <section className="py-14 lg:py-20 bg-white border-t border-[#073D2B]/10">
+      {/* SECTION 9: OUR TOP DEVELOPER PARTNERS */}
+      <section className="py-14 lg:py-20 bg-white border-t border-[#EAE8F2]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#073D2B]">
-            Our Top <span className="text-[#16845B]">Developer</span> Partners
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#21165C]">
+            Our Top <span className="text-purple-gradient">Developer</span> Partners
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-[#17251F]/65">
+          <p className="mt-2 text-xs sm:text-sm text-[#666579]">
             Reference developer emblems from our brief — verified active developer partnerships confirmed per project.
           </p>
 
@@ -719,12 +740,12 @@ export function HomePage() {
                 to={`/properties?developer=${encodeURIComponent(dev.shortCode)}`}
                 className="group flex flex-col items-center gap-2.5"
               >
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#C7A45B] bg-[#073D2B] text-white shadow-md transition-transform group-hover:scale-105">
-                  <span className="font-serif text-base font-bold tracking-wide text-[#C7A45B]">
+                <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#E6DFFF] bg-gradient-to-br from-[#21165C] to-[#35208F] text-white shadow-md transition-transform group-hover:scale-105 group-hover:border-[#7048E8]">
+                  <span className="font-display text-base font-bold tracking-wide text-[#E6DFFF] group-hover:text-white">
                     {dev.shortCode}
                   </span>
                 </div>
-                <span className="text-xs font-semibold text-[#073D2B] group-hover:text-[#16845B]">
+                <span className="text-xs font-semibold text-[#21165C] group-hover:text-[#7048E8]">
                   {dev.shortCode}
                 </span>
               </Link>
@@ -734,7 +755,7 @@ export function HomePage() {
           <div className="mt-8">
             <Link
               to="/developers"
-              className="inline-flex items-center gap-2 rounded-full border border-[#073D2B]/25 px-6 py-2.5 text-xs font-semibold text-[#073D2B] hover:bg-[#073D2B] hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 rounded-full border border-[#EAE8F2] bg-[#F7F5FF] px-6 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#35208F] hover:text-white transition-colors"
             >
               <span>Explore Developer Directory</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -743,25 +764,25 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 10: ABOUT PROPERTY GROUP BUYING (Dark Forest Rounded Card matching PDF) */}
-      <section className="py-12 lg:py-16 bg-[#F7F6EF]">
+      {/* SECTION 10: ABOUT PROPERTY GROUP BUYING */}
+      <section className="py-12 lg:py-16 bg-[#F8F7FF]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-8">
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#073D2B]">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#21165C]">
               Unlock unbeatable deals through group buying
             </h2>
-            <p className="mt-2 text-sm text-[#17251F]/70">
+            <p className="mt-2 text-sm text-[#666579]">
               Save big, stay secure, and enjoy full support from start to finish.
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-3xl bg-[#073D2B] p-8 sm:p-12 text-white shadow-xl">
+          <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#21165C] via-[#35208F] to-[#4F32C8] p-8 sm:p-12 text-white shadow-[0_24px_56px_-18px_rgba(33,22,92,0.4)]">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6 space-y-5">
-                <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-white">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
                   About Property Group Buying
                 </h3>
-                <p className="text-sm sm:text-base leading-relaxed text-white/85">
+                <p className="text-sm sm:text-base leading-relaxed text-[#E6DFFF]/90">
                   Buying a home is expensive, but what if homebuyers could team up with their future neighbours and negotiate better deals just like big investors do? That is what we have built at Property Group Buying—a platform helping homebuyers explore collective terms through group buying.
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1">
@@ -773,7 +794,7 @@ export function HomePage() {
                         heading: 'Get in Touch with Property Group Buying',
                       })
                     }
-                    className="rounded-full bg-[#C7A45B] px-6 py-2.5 text-sm font-semibold text-[#052F23] hover:bg-[#d6b66f] cursor-pointer"
+                    className="rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#21165C] hover:bg-[#F0EDFF] shadow-sm cursor-pointer"
                   >
                     Get in Touch
                   </button>
@@ -787,10 +808,10 @@ export function HomePage() {
               </div>
 
               <div className="lg:col-span-6">
-                <div className="overflow-hidden rounded-2xl border border-[#C7A45B]/35">
+                <div className="overflow-hidden rounded-2xl border border-white/20 shadow-lg">
                   <img
-                    src={SITE_CONFIG.images.corporateArchitecture}
-                    alt="Modern residential building facade"
+                    src={SITE_CONFIG.images.luxuryLiving}
+                    alt="Luxury double-height residential living room interior"
                     loading="lazy"
                     referrerPolicy="no-referrer"
                     className="aspect-[4/3] w-full object-cover"
@@ -805,36 +826,36 @@ export function HomePage() {
       {/* SECTION 11 & 12: HOW IT WORKS + EXPLAINER REEL + TOP EXCLUSIVE PROPERTIES */}
       <HowItWorksTimeline showExplainerAndBanner={true} />
 
-      {/* SECTION 13: CASE STUDIES (PDF Asymmetric Dark Story Grid) */}
-      <section className="py-16 lg:py-20 bg-white border-t border-[#073D2B]/10">
+      {/* SECTION 13: CASE STUDIES (Asymmetric Story Grid) */}
+      <section className="py-16 lg:py-20 bg-white border-t border-[#EAE8F2]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto">
-            <p className="text-xs font-semibold tracking-wider text-[#16845B] uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#7048E8] uppercase">
               Case Studies · Illustrative Scenarios
             </p>
-            <h2 className="mt-1 font-serif text-3xl sm:text-4xl font-semibold text-[#073D2B]">
+            <h2 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-[#21165C]">
               Real Estate Success Stories: Transforming Spaces
             </h2>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Left Stats Column */}
-            <div className="lg:col-span-4 rounded-2xl border border-[#073D2B]/12 bg-[#F7F6EF] p-6 flex flex-col justify-between space-y-5">
+            <div className="lg:col-span-4 rounded-2xl border border-[#EAE8F2] bg-[#F8F7FF] p-6 flex flex-col justify-between space-y-5">
               <div>
-                <div className="font-mono text-2xl font-bold text-[#073D2B]">[XX]%*</div>
-                <div className="text-xs text-[#17251F]/70">Average discount benchmark (illustrative)</div>
+                <div className="font-mono text-2xl font-bold text-[#35208F]">[XX]%*</div>
+                <div className="text-xs text-[#666579]">Average discount benchmark (illustrative)</div>
               </div>
-              <div className="border-t border-[#073D2B]/10 pt-4">
-                <div className="font-mono text-2xl font-bold text-[#073D2B]">[XXX]+</div>
-                <div className="text-xs text-[#17251F]/70">Families benefited target (pending audit)</div>
+              <div className="border-t border-[#EAE8F2] pt-4">
+                <div className="font-mono text-2xl font-bold text-[#35208F]">[XXX]+</div>
+                <div className="text-xs text-[#666579]">Families benefited target (pending audit)</div>
               </div>
-              <div className="border-t border-[#073D2B]/10 pt-4">
-                <div className="font-mono text-2xl font-bold text-[#073D2B]">₹[XX] L*</div>
-                <div className="text-xs text-[#17251F]/70">Illustrative per-family savings framework</div>
+              <div className="border-t border-[#EAE8F2] pt-4">
+                <div className="font-mono text-2xl font-bold text-[#35208F]">₹[XX] L*</div>
+                <div className="text-xs text-[#666579]">Illustrative per-family savings framework</div>
               </div>
               <Link
                 to="/case-studies"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16845B] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7048E8] hover:underline"
               >
                 <span>Explore all illustrative case studies</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -842,7 +863,7 @@ export function HomePage() {
             </div>
 
             {/* Right Featured Dark Card: The Group Buying Revolution */}
-            <div className="lg:col-span-8 relative overflow-hidden rounded-2xl bg-[#052F23] text-white p-8 flex flex-col justify-end min-h-[280px]">
+            <div className="lg:col-span-8 relative overflow-hidden rounded-2xl bg-[#21165C] text-white p-8 flex flex-col justify-end min-h-[280px] shadow-md">
               <img
                 src={CASE_STUDIES[0].image}
                 alt={CASE_STUDIES[0].title}
@@ -851,18 +872,18 @@ export function HomePage() {
                 className="absolute inset-0 h-full w-full object-cover opacity-35"
               />
               <div className="relative z-10 max-w-xl space-y-3">
-                <span className="text-xs font-semibold text-[#C7A45B]">
+                <span className="text-xs font-semibold text-[#C4B5FD]">
                   Featured Framework · {CASE_STUDIES[0].groupSize}
                 </span>
-                <h3 className="font-serif text-2xl sm:text-3xl font-semibold">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold">
                   {CASE_STUDIES[0].title}.
                 </h3>
-                <p className="text-sm text-white/80 leading-relaxed">
+                <p className="text-sm text-[#E6DFFF]/85 leading-relaxed">
                   {CASE_STUDIES[0].summary}
                 </p>
                 <Link
                   to="/case-studies"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#C7A45B] px-5 py-2 text-xs font-semibold text-[#052F23] hover:bg-[#d6b66f]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#21165C] hover:bg-[#F0EDFF]"
                 >
                   <span>Read More ↗</span>
                 </Link>
@@ -875,7 +896,7 @@ export function HomePage() {
             {CASE_STUDIES.slice(1).map((cs) => (
               <article
                 key={cs.id}
-                className="overflow-hidden rounded-2xl bg-[#073D2B] text-white grid grid-cols-1 sm:grid-cols-12"
+                className="overflow-hidden rounded-2xl bg-[#35208F] text-white grid grid-cols-1 sm:grid-cols-12 shadow-sm"
               >
                 <div className="sm:col-span-5 min-h-[180px]">
                   <img
@@ -888,17 +909,17 @@ export function HomePage() {
                 </div>
                 <div className="sm:col-span-7 p-6 flex flex-col justify-between">
                   <div>
-                    <div className="text-[11px] font-medium text-[#C7A45B]">
+                    <div className="text-[11px] font-medium text-[#C4B5FD]">
                       {cs.location} · Illustrative
                     </div>
-                    <h3 className="mt-1 font-serif text-lg font-semibold leading-snug">
+                    <h3 className="mt-1 font-display text-lg font-bold leading-snug">
                       {cs.title}
                     </h3>
-                    <p className="mt-2 text-xs text-white/75 line-clamp-2">{cs.summary}</p>
+                    <p className="mt-2 text-xs text-[#E6DFFF]/80 line-clamp-2">{cs.summary}</p>
                   </div>
                   <Link
                     to="/case-studies"
-                    className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#C7A45B] hover:underline"
+                    className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#E6DFFF] hover:text-white hover:underline"
                   >
                     <span>Read more ↗</span>
                   </Link>
@@ -913,7 +934,7 @@ export function HomePage() {
       <TestimonialsCarousel showSubmitOption={true} />
 
       {/* SECTION 15: INTERACTIVE HOME LOAN EMI CALCULATOR */}
-      <section className="py-14 lg:py-20 bg-[#F7F6EF] border-t border-[#073D2B]/10">
+      <section className="py-14 lg:py-20 bg-[#F8F7FF] border-t border-[#EAE8F2]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <EMICalculatorWidget compactHeading={true} />
         </div>
@@ -922,74 +943,124 @@ export function HomePage() {
       {/* SECTION 16: FAQ SECTION */}
       <FAQSection />
 
-      {/* SECTION 16: NEWSLETTER + RELATED SEARCH DIRECTORY */}
+      {/* SECTION 17: NEWSLETTER */}
       <NewsletterSection />
 
-      <section className="py-10 bg-[#F7F6EF] border-t border-[#073D2B]/10">
+      {/* SECTION 18: RELATED TO YOUR SEARCH + FINAL LUXURY CTA BANNER */}
+      <section className="py-10 bg-[#F8F7FF] border-t border-[#EAE8F2]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h3 className="text-xs font-semibold tracking-wider text-[#073D2B]/70 uppercase mb-5">
+          <h3 className="text-xs font-semibold tracking-wider text-[#35208F] uppercase mb-5">
             Related to Your Search
           </h3>
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5 text-xs text-[#17251F]/75">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5 text-xs text-[#666579]">
             <div className="space-y-1.5">
-              <div className="font-semibold text-[#073D2B]">By City</div>
-              <Link to="/properties?city=Noida" className="block hover:text-[#16845B]">
+              <div className="font-semibold text-[#21165C]">By City</div>
+              <Link to="/properties?city=Noida" className="block hover:text-[#7048E8]">
                 Group Buying in Noida
               </Link>
-              <Link to="/properties?city=Gurugram" className="block hover:text-[#16845B]">
+              <Link to="/properties?city=Gurugram" className="block hover:text-[#7048E8]">
                 Group Buying in Gurugram
               </Link>
-              <Link to="/properties?city=Delhi" className="block hover:text-[#16845B]">
+              <Link to="/properties?city=Delhi" className="block hover:text-[#7048E8]">
                 Group Buying in Delhi
               </Link>
             </div>
             <div className="space-y-1.5">
-              <div className="font-semibold text-[#073D2B]">By Configuration</div>
-              <Link to="/properties?propertyType=3+BHK" className="block hover:text-[#16845B]">
+              <div className="font-semibold text-[#21165C]">By Configuration</div>
+              <Link to="/properties?propertyType=3+BHK" className="block hover:text-[#7048E8]">
                 3 BHK Group Residences
               </Link>
-              <Link to="/properties?propertyType=4+BHK" className="block hover:text-[#16845B]">
+              <Link to="/properties?propertyType=4+BHK" className="block hover:text-[#7048E8]">
                 4 BHK Luxury Apartments
               </Link>
-              <Link to="/properties?propertyType=5+BHK" className="block hover:text-[#16845B]">
+              <Link to="/properties?propertyType=5+BHK" className="block hover:text-[#7048E8]">
                 5 BHK Sky Suites
               </Link>
             </div>
             <div className="space-y-1.5">
-              <div className="font-semibold text-[#073D2B]">Reference Developers</div>
-              <Link to="/properties?developer=ACE" className="block hover:text-[#16845B]">
+              <div className="font-semibold text-[#21165C]">Reference Developers</div>
+              <Link to="/properties?developer=ACE" className="block hover:text-[#7048E8]">
                 ACE Group Projects
               </Link>
-              <Link to="/properties?developer=M3M" className="block hover:text-[#16845B]">
+              <Link to="/properties?developer=M3M" className="block hover:text-[#7048E8]">
                 M3M Sample Residences
               </Link>
-              <Link to="/properties?developer=ELDECO" className="block hover:text-[#16845B]">
+              <Link to="/properties?developer=ELDECO" className="block hover:text-[#7048E8]">
                 Eldeco Sample Projects
               </Link>
             </div>
             <div className="space-y-1.5">
-              <div className="font-semibold text-[#073D2B]">Inventory Stage</div>
-              <Link to="/properties?inventory=ready-to-move" className="block hover:text-[#16845B]">
+              <div className="font-semibold text-[#21165C]">Inventory Stage</div>
+              <Link to="/properties?inventory=ready-to-move" className="block hover:text-[#7048E8]">
                 Ready to Move Homes
               </Link>
-              <Link to="/properties?inventory=featured" className="block hover:text-[#16845B]">
+              <Link to="/properties?inventory=featured" className="block hover:text-[#7048E8]">
                 Featured Residences
               </Link>
-              <Link to="/properties?inventory=pre-launch" className="block hover:text-[#16845B]">
+              <Link to="/properties?inventory=pre-launch" className="block hover:text-[#7048E8]">
                 Pre-Launch Priority
               </Link>
             </div>
             <div className="space-y-1.5">
-              <div className="font-semibold text-[#073D2B]">Tools &amp; Advisory</div>
-              <Link to="/emi-calculator" className="block hover:text-[#16845B]">
+              <div className="font-semibold text-[#21165C]">Tools &amp; Advisory</div>
+              <Link to="/emi-calculator" className="block hover:text-[#7048E8]">
                 Home Loan EMI Calculator
               </Link>
-              <Link to="/group-buying" className="block hover:text-[#16845B]">
+              <Link to="/group-buying" className="block hover:text-[#7048E8]">
                 Active Buyer Circles
               </Link>
-              <Link to="/how-it-works" className="block hover:text-[#16845B]">
+              <Link to="/how-it-works" className="block hover:text-[#7048E8]">
                 Master Plan Audit Guide
               </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Final Luxury Twilight Architectural CTA Banner */}
+      <section className="py-12 bg-white border-t border-[#EAE8F2]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl bg-[#21165C] p-8 sm:p-12 text-white shadow-[0_22px_50px_-14px_rgba(33,22,92,0.38)]">
+            <img
+              src={SITE_CONFIG.images.luxuryTwilight}
+              alt="Twilight luxury residential estate with reflecting pool"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 h-full w-full object-cover opacity-35"
+            />
+            <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div className="max-w-xl space-y-2">
+                <p className="text-xs font-semibold tracking-wider text-[#C4B5FD] uppercase">
+                  Shared Dreams. Smart Ownership.
+                </p>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                  Ready to Explore Active 3–7 Buyer Circles?
+                </h2>
+                <p className="text-sm text-[#E6DFFF]/85">
+                  Connect with our advisory desk for sanctioned master plan reviews and direct developer group terms.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openGroupJoinModal()}
+                  className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#21165C] hover:bg-[#F0EDFF] transition-colors shadow-sm cursor-pointer"
+                >
+                  Join a Buyer Group
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openEnquiryModal({
+                      type: 'site-visit',
+                      heading: 'Schedule a Guided Site Visit',
+                    })
+                  }
+                  className="rounded-full border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/20 transition-colors cursor-pointer"
+                >
+                  Schedule a Visit
+                </button>
+              </div>
             </div>
           </div>
         </div>

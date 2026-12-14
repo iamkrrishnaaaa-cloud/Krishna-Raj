@@ -1,3 +1,22 @@
+const envPhoneRaw =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_OFFICE_PHONE?.trim()) || '';
+const envWhatsappRaw =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_WHATSAPP_NUMBER?.trim()) || '';
+
+const normalizedPhoneDigits = envPhoneRaw.replace(/[^\d+]/g, '');
+const normalizedWhatsappDigits = envWhatsappRaw.replace(/\D/g, '');
+
+const DEFAULT_WHATSAPP_MESSAGE =
+  'Hello Property Group Buying, I would like to enquire about property group buying opportunities and active buyer circles.';
+
+export function getWhatsAppEnquiryUrl(projectName?: string): string {
+  const digits = normalizedWhatsappDigits || '910000000000';
+  const text = projectName
+    ? `Hello Property Group Buying, I would like to enquire about "${projectName}" and joining an active 3-7 buyer group.`
+    : DEFAULT_WHATSAPP_MESSAGE;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
 export const SITE_CONFIG = {
   brandName: 'Property Group Buying',
   tagline: 'Shared Dreams. Smart Ownership.',
@@ -7,17 +26,18 @@ export const SITE_CONFIG = {
     address:
       'First floor, D-1/177, New Kondli Rd, Block D, Mayur Vihar Phase III, Kondli, New Delhi, Delhi, 110096',
     email: 'info@propertygroupbuying.com',
-    // Phone & WhatsApp numbers were left blank in the reference PDF.
-    // Replace these configurable values with verified office numbers before production launch.
-    phoneDisplay: 'Pending verified office line (Demo)',
-    phoneHref: 'tel:+910000000000',
-    whatsappDisplay: 'Configure verified WhatsApp in siteConfig',
-    whatsappHref: 'https://wa.me/910000000000?text=Hello%20Property%20Group%20Buying%2C%20I%20would%20like%20to%20learn%20more%20about%20joining%20a%20buyer%20group.',
-    isPhoneConfigured: false,
+    // Uses verified VITE_OFFICE_PHONE / VITE_WHATSAPP_NUMBER when configured; preserves existing demo defaults otherwise.
+    phoneDisplay: envPhoneRaw || 'Pending verified office line (Demo)',
+    phoneHref: normalizedPhoneDigits ? `tel:${normalizedPhoneDigits}` : 'tel:+910000000000',
+    whatsappDisplay: envWhatsappRaw || 'Configure verified WhatsApp in siteConfig',
+    whatsappHref: getWhatsAppEnquiryUrl(),
+    isPhoneConfigured: Boolean(normalizedPhoneDigits),
   },
   membership: {
-    illustrativeFeeLabel: '₹1,450',
-    feeFrequencyNote: 'Illustrative one-time membership fee (subject to terms)',
+    feeAmountInr: 1000,
+    feeCurrency: 'INR',
+    illustrativeFeeLabel: '₹1,000',
+    feeFrequencyNote: 'One-time membership fee (₹1,000 INR)',
   },
   images: {
     hero: '/src/assets/images/hero_luxury_residences_1796213400484.jpg',
@@ -26,6 +46,12 @@ export const SITE_CONFIG = {
     skylineResidences: '/src/assets/images/property_skyline_residences_1796213402844.jpg',
     corporateArchitecture: '/src/assets/images/about_corporate_architecture_1796213403257.jpg',
     masterPlanAerial: '/src/assets/images/masterplan_aerial_view_1796213403555.jpg',
+    luxuryHero: '/src/assets/images/luxury_hero_architecture_1797257877073.jpg',
+    luxuryLiving: '/src/assets/images/luxury_living_interior_1797257878783.jpg',
+    luxuryTowers: '/src/assets/images/luxury_glass_towers_1797257878459.jpg',
+    luxuryVilla: '/src/assets/images/luxury_villa_garden_1797257879099.jpg',
+    luxuryAerial: '/src/assets/images/luxury_aerial_township_1797257879386.jpg',
+    luxuryTwilight: '/src/assets/images/luxury_twilight_estate_1797257880978.jpg',
   },
   socialLinks: [
     { label: 'LinkedIn', href: '#social-linkedin', note: 'Official handle pending configuration' },

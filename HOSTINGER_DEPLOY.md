@@ -4,11 +4,16 @@
 1. Upload the project files (or connect your Git repository) to Hostinger Node.js Hosting (Node 22+ recommended).
 2. In Hostinger **Environment Variables**, add:
    - `GEMINI_API_KEY` = your Gemini API key
+   - `SMTP_HOST` = `smtp.gmail.com`
+   - `SMTP_PORT` = `465`
+   - `SMTP_USER` = your Gmail address used to send emails
+   - `SMTP_PASS` = your 16-character Gmail App Password (keep secret; server-side only)
+   - `LEAD_NOTIFY_EMAIL` = `jasronrealestate@gmail.com`
    - `NODE_ENV` = `production`
 3. Configure the build and start commands:
    - **Install command**: `npm install`
    - **Build command**: `npm run build`
-   - **Start command**: `npm start` (runs `node server.ts`, serving both the React frontend and `/api/chat`)
+   - **Start command**: `npm start` (runs `node server.ts`, serving the React frontend, `/api/chat`, and `/api/notify-lead`)
 
 ## Option 2: Hostinger Shared Web Hosting (Static Only)
 If using static hosting without a Node.js server:

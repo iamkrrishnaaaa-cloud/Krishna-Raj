@@ -29,13 +29,13 @@ export function RealPeopleGallerySection() {
   };
 
   return (
-    <section className="py-16 lg:py-20 bg-[#F7F6EF]">
+    <section className="py-16 lg:py-20 bg-[#F8F7FF]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#073D2B]">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#21165C]">
             Real People, Real Savings
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-[#17251F]/75">
+          <p className="mt-3 text-sm sm:text-base text-[#666579]">
             Buyer circle showcase slots modeled on our 14-family gallery framework. Buyer portraits are published strictly with written homeowner consent.
           </p>
         </div>
@@ -46,18 +46,18 @@ export function RealPeopleGallerySection() {
               key={item.id}
               type="button"
               onClick={() => setLightboxIdx(idx)}
-              className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#073D2B]/15 bg-[#073D2B] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#EAE8F2] bg-[#21165C] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <img
                 src={item.image}
                 alt={`${item.title} — ${item.projectReference}`}
                 loading="lazy"
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-cover opacity-55 transition-transform duration-500 group-hover:scale-110 group-hover:opacity-75"
+                className="h-full w-full object-cover opacity-65 transition-transform duration-500 group-hover:scale-110 group-hover:opacity-85"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#052F23]/95 via-[#052F23]/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#21165C]/95 via-[#21165C]/35 to-transparent" />
               <div className="absolute inset-x-2.5 bottom-2.5 text-white">
-                <div className="text-[10px] font-medium text-[#C7A45B]">{item.slotLabel}</div>
+                <div className="text-[10px] font-medium text-[#C4B5FD]">{item.slotLabel}</div>
                 <div className="mt-0.5 text-xs font-semibold leading-tight line-clamp-1">
                   {item.projectReference}
                 </div>
@@ -81,7 +81,7 @@ export function RealPeopleGallerySection() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setLightboxIdx(null)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#21165C]/75 backdrop-blur-xs"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
@@ -89,9 +89,9 @@ export function RealPeopleGallerySection() {
               exit={{ opacity: 0, scale: 0.96 }}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+              className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl border border-[#EAE8F2]"
             >
-              <div className="relative aspect-[16/10] bg-[#052F23]">
+              <div className="relative aspect-[16/10] bg-[#21165C]">
                 <img
                   src={openItem.image}
                   alt={openItem.projectReference}
@@ -102,7 +102,7 @@ export function RealPeopleGallerySection() {
                   type="button"
                   onClick={() => setLightboxIdx(null)}
                   aria-label="Close gallery lightbox"
-                  className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 cursor-pointer"
+                  className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#21165C]/70 text-white hover:bg-[#21165C] cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -110,7 +110,7 @@ export function RealPeopleGallerySection() {
                   type="button"
                   onClick={goPrev}
                   aria-label="Previous gallery item"
-                  className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 cursor-pointer"
+                  className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#21165C]/70 text-white hover:bg-[#21165C] cursor-pointer"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -118,23 +118,23 @@ export function RealPeopleGallerySection() {
                   type="button"
                   onClick={goNext}
                   aria-label="Next gallery item"
-                  className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 cursor-pointer"
+                  className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#21165C]/70 text-white hover:bg-[#21165C] cursor-pointer"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
               </div>
               <div className="p-6">
-                <div className="flex items-center justify-between text-xs text-[#17251F]/65">
+                <div className="flex items-center justify-between text-xs text-[#666579]">
                   <span>{openItem.slotLabel} · {openItem.city}</span>
                   <span>
                     {(lightboxIdx ?? 0) + 1} / {REAL_PEOPLE_GALLERY.length}
                   </span>
                 </div>
-                <h3 className="mt-1 font-serif text-2xl font-semibold text-[#073D2B]">
+                <h3 className="mt-1 font-display text-2xl font-bold text-[#21165C]">
                   {openItem.projectReference}
                 </h3>
-                <p className="mt-2 text-sm text-[#17251F]/80">{openItem.illustrativeSaving}</p>
-                <p className="mt-2 text-xs text-[#17251F]/60">{openItem.consentNote}</p>
+                <p className="mt-2 text-sm text-[#17162B]">{openItem.illustrativeSaving}</p>
+                <p className="mt-2 text-xs text-[#85839A]">{openItem.consentNote}</p>
               </div>
             </motion.div>
           </div>
@@ -164,13 +164,13 @@ export function VideoToursSection() {
   };
 
   return (
-    <section className="py-16 lg:py-24 bg-[#F7F6EF]">
+    <section className="py-16 lg:py-24 bg-[#F8F7FF]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#073D2B]">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#21165C]">
             Explore Projects Through Video
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-[#17251F]/75">
+          <p className="mt-3 text-sm sm:text-base text-[#666579]">
             Experience architectural highlights and master plan walkthroughs across our sample project showcase.
           </p>
         </div>
@@ -179,7 +179,7 @@ export function VideoToursSection() {
           {VIDEO_TOURS.map((tour) => (
             <div
               key={tour.id}
-              className="group flex flex-col overflow-hidden rounded-xl border border-[#073D2B]/15 bg-[#052F23] text-white"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[#EAE8F2] bg-[#21165C] text-white shadow-[0_14px_34px_-14px_rgba(33,22,92,0.28)]"
             >
               <div className="relative aspect-[3/4] w-full overflow-hidden">
                 <img
@@ -187,28 +187,28 @@ export function VideoToursSection() {
                   alt={tour.projectName}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover opacity-70 transition-transform duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover opacity-75 transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#052F23] via-[#052F23]/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#21165C] via-[#21165C]/30 to-transparent" />
 
                 <button
                   type="button"
                   onClick={() => openVideo(tour)}
                   aria-label={`Watch architectural tour for ${tour.projectName}`}
-                  className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#C7A45B] bg-[#073D2B]/90 text-[#C7A45B] shadow-lg transition-transform hover:scale-110 cursor-pointer"
+                  className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#E6DFFF]/80 bg-[#35208F]/90 text-white shadow-lg transition-all hover:scale-110 hover:bg-[#7048E8] cursor-pointer"
                 >
                   <Play className="h-5 w-5 fill-current ml-0.5" />
                 </button>
 
                 <div className="absolute inset-x-4 bottom-4">
-                  <div className="text-[11px] text-[#C7A45B] font-mono tabular-nums">
+                  <div className="text-[11px] text-[#C4B5FD] font-mono tabular-nums">
                     {tour.duration} · Illustration
                   </div>
-                  <h3 className="mt-1 font-serif text-lg font-semibold leading-snug">
+                  <h3 className="mt-1 font-display text-lg font-bold leading-snug">
                     {tour.projectName}
                   </h3>
-                  <p className="mt-1 flex items-center gap-1 text-xs text-white/75">
-                    <MapPin className="h-3 w-3 shrink-0 text-[#C7A45B]" />
+                  <p className="mt-1 flex items-center gap-1 text-xs text-[#E6DFFF]/80">
+                    <MapPin className="h-3 w-3 shrink-0 text-[#C4B5FD]" />
                     <span>{tour.location}</span>
                   </p>
                 </div>
@@ -217,7 +217,7 @@ export function VideoToursSection() {
               <button
                 type="button"
                 onClick={() => openVideo(tour)}
-                className="w-full border-t border-white/10 py-3 text-xs font-semibold text-[#C7A45B] hover:bg-white/5 transition-colors cursor-pointer"
+                className="w-full border-t border-white/10 py-3 text-xs font-semibold text-[#E6DFFF] hover:bg-white/10 transition-colors cursor-pointer"
               >
                 Watch Video Tour
               </button>
@@ -225,7 +225,7 @@ export function VideoToursSection() {
           ))}
         </div>
 
-        <p className="mt-5 text-center text-xs text-[#17251F]/60">
+        <p className="mt-5 text-center text-xs text-[#85839A]">
           These are not actual footage. Impressions intended for illustration.
         </p>
       </div>
@@ -244,24 +244,24 @@ export function VideoToursSection() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setActiveVideo(null)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#21165C]/80 backdrop-blur-xs"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="relative z-10 w-full max-w-3xl overflow-hidden rounded-2xl bg-[#052F23] text-white shadow-2xl border border-white/15"
+              className="relative z-10 w-full max-w-3xl overflow-hidden rounded-2xl bg-[#21165C] text-white shadow-2xl border border-white/15"
             >
               <div className="flex items-center justify-between border-b border-white/12 px-5 py-3.5">
                 <div>
-                  <h3 className="font-serif text-lg font-semibold">{activeVideo.title}</h3>
-                  <p className="text-xs text-white/70">{activeVideo.location}</p>
+                  <h3 className="font-display text-lg font-bold">{activeVideo.title}</h3>
+                  <p className="text-xs text-[#E6DFFF]/75">{activeVideo.location}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveVideo(null)}
                   aria-label="Close video modal"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 cursor-pointer"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl text-white/80 hover:bg-white/10 cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -278,14 +278,14 @@ export function VideoToursSection() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" />
 
-                <div className="absolute left-5 top-5 rounded-md bg-black/60 px-3 py-1 text-[11px] text-[#C7A45B] backdrop-blur-xs">
+                <div className="absolute left-5 top-5 rounded-md bg-[#21165C]/80 px-3 py-1 text-[11px] text-[#E6DFFF] backdrop-blur-xs">
                   {activeVideo.disclaimer}
                 </div>
 
                 {/* Live Highlight Captions */}
                 <div className="absolute inset-x-5 bottom-16">
-                  <div className="max-w-xl rounded-xl bg-black/65 p-4 backdrop-blur-xs border border-white/10">
-                    <div className="text-xs font-semibold text-[#C7A45B]">
+                  <div className="max-w-xl rounded-xl bg-[#21165C]/80 p-4 backdrop-blur-xs border border-white/15">
+                    <div className="text-xs font-semibold text-[#C4B5FD]">
                       Walkthrough Chapter {Math.min(3, Math.floor(progress / 34) + 1)} of 3
                     </div>
                     <p className="mt-1 text-sm text-white">
@@ -295,12 +295,12 @@ export function VideoToursSection() {
                 </div>
 
                 {/* Controls Bar */}
-                <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-black/80 px-4 py-3">
+                <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-[#21165C]/90 px-4 py-3">
                   <button
                     type="button"
                     onClick={() => setIsPlaying((p) => !p)}
                     aria-label={isPlaying ? 'Pause walkthrough' : 'Play walkthrough'}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#16845B] text-white cursor-pointer"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#7048E8] text-white cursor-pointer"
                   >
                     {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                   </button>
@@ -311,7 +311,7 @@ export function VideoToursSection() {
                     value={Math.round(progress)}
                     onChange={(e) => setProgress(Number(e.target.value))}
                     aria-label="Seek video progress"
-                    className="flex-1 accent-[#C7A45B] cursor-pointer"
+                    className="flex-1 accent-[#7048E8] cursor-pointer"
                   />
                   <span className="font-mono text-xs text-white/80 tabular-nums">
                     {activeVideo.duration}

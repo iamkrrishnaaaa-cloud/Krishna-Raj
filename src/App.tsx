@@ -67,7 +67,7 @@ function ScrollToTop() {
 
 function PageFallback() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center bg-[#F7F6EF] text-sm font-medium text-[#073D2B]/70">
+    <div className="min-h-[60vh] flex items-center justify-center bg-[#FFFFFF] text-sm font-medium text-[#35208F]/80">
       Loading page…
     </div>
   );
@@ -79,7 +79,7 @@ export default function App() {
       <AppProvider>
         <BrowserRouter>
           <ScrollToTop />
-          <div className="flex min-h-screen flex-col bg-[#F7F6EF] text-[#17251F]">
+          <div className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#17162B]">
             <Header />
             <div className="flex-1">
               <Suspense fallback={<PageFallback />}>

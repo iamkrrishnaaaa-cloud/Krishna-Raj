@@ -14,7 +14,13 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 export function PropertiesPage() {
   useDocumentTitle(
     'Properties – Group Buying Residential Catalog',
-    'Browse Ready to Move, Featured, and Pre-Launch sample residential listings eligible for 3–7 buyer collective negotiation.'
+    'Browse Ready to Move, Featured, and Pre-Launch sample residential listings eligible for 3–7 buyer collective negotiation.',
+    {
+      breadcrumbs: [
+        { name: 'Home', path: '/' },
+        { name: 'Properties', path: '/properties' },
+      ],
+    }
   );
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -73,21 +79,21 @@ export function PropertiesPage() {
   const displayed = filtered.slice(0, visibleCount);
 
   return (
-    <main className="py-12 lg:py-16 bg-[#F7F6EF] min-h-[75vh]">
+    <main className="py-12 lg:py-16 bg-[#F8F7FF] min-h-[75vh]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold tracking-wider text-[#16845B] uppercase">
+          <p className="text-xs font-semibold tracking-wider text-[#7048E8] uppercase">
             Sample Residential Catalog · Demo Listings
           </p>
-          <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-semibold text-[#073D2B]">
+          <h1 className="mt-2 font-display text-3xl sm:text-5xl font-bold text-[#21165C]">
             Explore Group-Buying Properties
           </h1>
-          <p className="mt-3 text-base text-[#17251F]/75">
+          <p className="mt-3 text-base text-[#666579]">
             Filter sample residential projects across Noida, Gurugram, Delhi, and Yamuna Expressway. Figures and inventory availability are illustrative demonstration records.
           </p>
         </div>
 
-        <div className="mt-8">
+        <div className="mt-8" id="search">
           <PropertySearchBar
             initialFilters={filters}
             onFilterChange={handleFilterChange}
@@ -96,9 +102,9 @@ export function PropertiesPage() {
         </div>
 
         {/* Results Toolbar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#073D2B]/12 pb-4">
-          <div className="flex items-center gap-3 text-sm text-[#17251F]/80">
-            <SlidersHorizontal className="h-4 w-4 text-[#16845B]" />
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#EAE8F2] pb-4">
+          <div className="flex items-center gap-3 text-sm text-[#17162B]">
+            <SlidersHorizontal className="h-4 w-4 text-[#7048E8]" />
             <span className="font-semibold tabular-nums">
               Showing {displayed.length} of {filtered.length} sample properties
             </span>
@@ -108,10 +114,10 @@ export function PropertiesPage() {
             <button
               type="button"
               onClick={() => setOnlyFavorites((s) => !s)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 onlyFavorites
-                  ? 'bg-[#073D2B] text-white'
-                  : 'border border-[#073D2B]/20 bg-white text-[#073D2B] hover:bg-[#F1F3F1]'
+                  ? 'bg-purple-gradient text-white shadow-xs'
+                  : 'border border-[#EAE8F2] bg-white text-[#35208F] hover:bg-[#F7F5FF]'
               }`}
             >
               <Heart className={`h-3.5 w-3.5 ${onlyFavorites ? 'fill-current' : ''}`} />
@@ -122,7 +128,7 @@ export function PropertiesPage() {
               aria-label="Sort properties"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="rounded-lg border border-[#073D2B]/20 bg-white px-3 py-2 text-xs font-semibold text-[#073D2B]"
+              className="rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-xs font-semibold text-[#21165C] focus:border-[#7048E8] focus:outline-none"
             >
               <option value="default">Sort: Featured Order</option>
               <option value="price-asc">Price: Low to High</option>
@@ -133,11 +139,11 @@ export function PropertiesPage() {
 
         {/* Grid or Empty State */}
         {filtered.length === 0 ? (
-          <div className="mt-12 rounded-2xl border border-[#073D2B]/12 bg-white p-12 text-center">
-            <h2 className="font-serif text-2xl font-semibold text-[#073D2B]">
+          <div className="mt-12 rounded-2xl border border-[#EAE8F2] bg-white p-12 text-center shadow-xs">
+            <h2 className="font-display text-2xl font-bold text-[#21165C]">
               No Matching Sample Properties Found
             </h2>
-            <p className="mt-2 text-sm text-[#17251F]/70 max-w-md mx-auto">
+            <p className="mt-2 text-sm text-[#666579] max-w-md mx-auto">
               Try clearing one or more filters or switching off the Shortlisted view to browse all available sample residences.
             </p>
             <button
@@ -146,7 +152,7 @@ export function PropertiesPage() {
                 setOnlyFavorites(false);
                 handleFilterChange(EMPTY_FILTERS);
               }}
-              className="mt-6 rounded-lg bg-[#073D2B] px-6 py-3 text-sm font-semibold text-white hover:bg-[#052F23] cursor-pointer"
+              className="mt-6 rounded-xl bg-purple-gradient px-6 py-3 text-sm font-semibold text-white hover:opacity-95 cursor-pointer"
             >
               Reset All Filters
             </button>
@@ -164,7 +170,7 @@ export function PropertiesPage() {
                 <button
                   type="button"
                   onClick={() => setVisibleCount((c) => c + 6)}
-                  className="rounded-lg border border-[#073D2B]/25 bg-white px-8 py-3 text-sm font-semibold text-[#073D2B] hover:bg-[#073D2B] hover:text-white transition-colors cursor-pointer"
+                  className="rounded-xl border border-[#EAE8F2] bg-white px-8 py-3 text-sm font-semibold text-[#35208F] hover:bg-[#35208F] hover:text-white transition-colors shadow-2xs cursor-pointer"
                 >
                   Load More Properties
                 </button>

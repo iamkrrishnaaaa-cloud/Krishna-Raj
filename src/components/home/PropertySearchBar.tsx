@@ -125,25 +125,25 @@ export function PropertySearchBar({
 
   return (
     <div className="space-y-3">
-      {/* Primary Sleek Horizontal Search Pill Bar matching PDF */}
+      {/* Primary Sleek Floating Search Bar */}
       <form
         onSubmit={handleSearch}
-        className="rounded-2xl border border-[#073D2B]/14 bg-white p-3 sm:p-4 shadow-[0_10px_30px_-14px_rgba(7,61,43,0.16)]"
+        className="glass-surface p-3.5 sm:p-4 shadow-[0_18px_45px_-18px_rgba(53,32,143,0.18)]"
         aria-label="Property Search Filter"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           {/* City */}
-          <div className="flex items-center gap-2 lg:w-44 border-b lg:border-b-0 lg:border-r border-[#073D2B]/12 pb-2 lg:pb-0 lg:pr-3">
-            <MapPin className="h-4 w-4 shrink-0 text-[#16845B]" />
+          <div className="flex items-center gap-2 lg:w-44 border-b lg:border-b-0 lg:border-r border-[#EAE8F2] pb-2 lg:pb-0 lg:pr-3">
+            <MapPin className="h-4 w-4 shrink-0 text-[#7048E8]" />
             <div className="w-full">
-              <label htmlFor="search-city" className="block text-[10px] font-semibold text-[#17251F]/55 uppercase">
+              <label htmlFor="search-city" className="block text-[10px] font-semibold text-[#85839A] uppercase">
                 City
               </label>
               <select
                 id="search-city"
                 value={filters.city}
                 onChange={(e) => updateField('city', e.target.value)}
-                className="w-full bg-transparent text-sm font-semibold text-[#073D2B] focus:outline-none cursor-pointer"
+                className="w-full bg-transparent text-sm font-semibold text-[#21165C] focus:outline-none cursor-pointer"
               >
                 <option value="">All Cities</option>
                 {cities.map((c) => (
@@ -156,8 +156,8 @@ export function PropertySearchBar({
           </div>
 
           {/* Free-text / Project / Location Search */}
-          <div className="flex-1 border-b lg:border-b-0 lg:border-r border-[#073D2B]/12 pb-2 lg:pb-0 lg:pr-3">
-            <label htmlFor="search-project" className="block text-[10px] font-semibold text-[#17251F]/55 uppercase">
+          <div className="flex-1 border-b lg:border-b-0 lg:border-r border-[#EAE8F2] pb-2 lg:pb-0 lg:pr-3">
+            <label htmlFor="search-project" className="block text-[10px] font-semibold text-[#85839A] uppercase">
               Find Your Dream Home
             </label>
             <input
@@ -166,20 +166,20 @@ export function PropertySearchBar({
               value={filters.project}
               onChange={(e) => updateField('project', e.target.value)}
               placeholder="Search for Developers, Location, Projects..."
-              className="w-full bg-transparent text-sm text-[#17251F] placeholder:text-[#17251F]/45 focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#17162B] placeholder:text-[#85839A] focus:outline-none"
             />
           </div>
 
-          {/* Inventory / Budget */}
-          <div className="lg:w-48 border-b lg:border-b-0 lg:border-r border-[#073D2B]/12 pb-2 lg:pb-0 lg:pr-3">
-            <label htmlFor="search-budget" className="block text-[10px] font-semibold text-[#17251F]/55 uppercase">
+          {/* Budget */}
+          <div className="lg:w-48 border-b lg:border-b-0 lg:border-r border-[#EAE8F2] pb-2 lg:pb-0 lg:pr-3">
+            <label htmlFor="search-budget" className="block text-[10px] font-semibold text-[#85839A] uppercase">
               Budget
             </label>
             <select
               id="search-budget"
               value={filters.budget}
               onChange={(e) => updateField('budget', e.target.value)}
-              className="w-full bg-transparent text-sm font-medium text-[#17251F] focus:outline-none cursor-pointer"
+              className="w-full bg-transparent text-sm font-medium text-[#17162B] focus:outline-none cursor-pointer"
             >
               <option value="">All Budgets</option>
               <option value="under-3">Under ₹3 Cr</option>
@@ -194,7 +194,7 @@ export function PropertySearchBar({
               type="button"
               onClick={() => setShowMoreFilters((s) => !s)}
               aria-expanded={showMoreFilters}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#073D2B]/20 px-3.5 py-2.5 text-xs font-semibold text-[#073D2B] hover:bg-[#F7F6EF] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3.5 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#F0EDFF] cursor-pointer"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Filters</span>
@@ -202,7 +202,7 @@ export function PropertySearchBar({
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#073D2B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#052F23] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-xl bg-purple-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 cursor-pointer whitespace-nowrap"
             >
               <Search className="h-4 w-4" />
               <span>Search ({matchedCount})</span>
@@ -210,18 +210,18 @@ export function PropertySearchBar({
           </div>
         </div>
 
-        {/* Expandable Advanced Filters (Location, Developer, Property Type, Inventory, Reset) */}
+        {/* Expandable Advanced Filters */}
         {showMoreFilters && (
-          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#073D2B]/10 pt-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#EAE8F2] pt-4 sm:grid-cols-2 lg:grid-cols-5">
             <div>
-              <label htmlFor="search-location" className="block text-[11px] font-semibold text-[#17251F]/70 mb-1">
+              <label htmlFor="search-location" className="block text-[11px] font-semibold text-[#666579] mb-1">
                 Location / Sector
               </label>
               <select
                 id="search-location"
                 value={filters.location}
                 onChange={(e) => updateField('location', e.target.value)}
-                className="w-full rounded-lg border border-[#073D2B]/20 bg-[#F7F6EF]/60 px-3 py-2 text-xs text-[#17251F]"
+                className="w-full rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3 py-2 text-xs text-[#17162B] focus:border-[#7048E8] focus:outline-none"
               >
                 <option value="">All Locations</option>
                 {locations.map((loc) => (
@@ -233,14 +233,14 @@ export function PropertySearchBar({
             </div>
 
             <div>
-              <label htmlFor="search-developer" className="block text-[11px] font-semibold text-[#17251F]/70 mb-1">
+              <label htmlFor="search-developer" className="block text-[11px] font-semibold text-[#666579] mb-1">
                 Developer
               </label>
               <select
                 id="search-developer"
                 value={filters.developer}
                 onChange={(e) => updateField('developer', e.target.value)}
-                className="w-full rounded-lg border border-[#073D2B]/20 bg-[#F7F6EF]/60 px-3 py-2 text-xs text-[#17251F]"
+                className="w-full rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3 py-2 text-xs text-[#17162B] focus:border-[#7048E8] focus:outline-none"
               >
                 <option value="">All Developers</option>
                 {developers.map((dev) => (
@@ -252,14 +252,14 @@ export function PropertySearchBar({
             </div>
 
             <div>
-              <label htmlFor="search-type" className="block text-[11px] font-semibold text-[#17251F]/70 mb-1">
+              <label htmlFor="search-type" className="block text-[11px] font-semibold text-[#666579] mb-1">
                 Property Type
               </label>
               <select
                 id="search-type"
                 value={filters.propertyType}
                 onChange={(e) => updateField('propertyType', e.target.value)}
-                className="w-full rounded-lg border border-[#073D2B]/20 bg-[#F7F6EF]/60 px-3 py-2 text-xs text-[#17251F]"
+                className="w-full rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3 py-2 text-xs text-[#17162B] focus:border-[#7048E8] focus:outline-none"
               >
                 <option value="">Any Configuration</option>
                 <option value="3 BHK">3 BHK</option>
@@ -271,14 +271,14 @@ export function PropertySearchBar({
             </div>
 
             <div>
-              <label htmlFor="search-inventory" className="block text-[11px] font-semibold text-[#17251F]/70 mb-1">
+              <label htmlFor="search-inventory" className="block text-[11px] font-semibold text-[#666579] mb-1">
                 Inventory Stage
               </label>
               <select
                 id="search-inventory"
                 value={filters.inventory}
                 onChange={(e) => updateField('inventory', e.target.value)}
-                className="w-full rounded-lg border border-[#073D2B]/20 bg-[#F7F6EF]/60 px-3 py-2 text-xs text-[#17251F]"
+                className="w-full rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3 py-2 text-xs text-[#17162B] focus:border-[#7048E8] focus:outline-none"
               >
                 <option value="">All Stages</option>
                 <option value="ready-to-move">Ready to Move</option>
@@ -291,7 +291,7 @@ export function PropertySearchBar({
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#073D2B]/20 py-2 text-xs font-semibold text-[#073D2B] hover:bg-[#F7F6EF] cursor-pointer"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#EAE8F2] py-2 text-xs font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Reset Filters</span>
@@ -301,18 +301,18 @@ export function PropertySearchBar({
         )}
       </form>
 
-      {/* Quick Corridor Shortcuts matching PDF (Noida / DELHI / Gurugram / Yamuna Expressway) */}
+      {/* Quick Corridor Shortcuts */}
       <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-        <span className="text-[#17251F]/60">Quick Corridors:</span>
+        <span className="text-[#666579]">Quick Corridors:</span>
         {cities.map((city) => (
           <button
             key={city}
             type="button"
             onClick={() => updateField('city', filters.city === city ? '' : city)}
-            className={`rounded-md px-3 py-1 font-medium transition-colors cursor-pointer ${
+            className={`rounded-lg px-3 py-1 font-medium transition-colors cursor-pointer ${
               filters.city === city
-                ? 'bg-[#073D2B] text-white'
-                : 'bg-white border border-[#073D2B]/15 text-[#073D2B] hover:bg-[#F1F3F1]'
+                ? 'bg-[#35208F] text-white'
+                : 'bg-white border border-[#EAE8F2] text-[#35208F] hover:bg-[#F7F5FF]'
             }`}
           >
             {city}

@@ -1,33 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-display: "Poppins", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Poppins", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-forest: #073D2B;
-  --color-deep-green: #052F23;
-  --color-emerald-brand: #16845B;
-  --color-champagne: #C7A45B;
-  --color-cream: #F7F6EF;
-  --color-ink: #17251F;
-  --color-muted-surface: #F1F3F1;
+  --color-royal-purple: #35208F;
+  --color-deep-purple: #21165C;
+  --color-vibrant-violet: #7048E8;
+  --color-soft-lavender: #F0EDFF;
+  --color-light-lavender: #F7F5FF;
+  --color-soft-purple: #E6DFFF;
+  --color-alt-bg: #F8F7FF;
+  --color-ink: #17162B;
+  --color-secondary-text: #666579;
+  --color-muted-text: #85839A;
+  --color-border-light: #EAE8F2;
 }
 
 @layer base {
-  html {
+  html,
+  body {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color: #17251F;
-    background-color: #F7F6EF;
+    color: #17162B;
+    background-color: #FFFFFF;
+    overflow-x: clip;
   }
 
-  h1, h2, h3, .font-display {
-    font-family: var(--font-serif);
+  h1, h2, h3, .font-display, .font-serif {
+    font-family: var(--font-display);
   }
 
   button, a, select, input, textarea {
-    outline-color: #16845B;
+    outline-color: #7048E8;
   }
 }
 
@@ -37,6 +44,66 @@
 
 .text-balance {
   text-wrap: balance;
+}
+
+.text-purple-gradient {
+  background: linear-gradient(135deg, #6846E8 0%, #3823A5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-purple-gradient {
+  background: linear-gradient(135deg, #6846E8 0%, #3823A5 100%);
+}
+
+.bg-hero-lavender {
+  background: linear-gradient(180deg, #F7F5FF 0%, #F0EDFF 58%, #FFFFFF 100%);
+}
+
+/* Premium Glassmorphism Surfaces with Solid Fallbacks */
+.glass-surface {
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid #EAE8F2;
+  border-radius: 20px;
+  box-shadow: 0 18px 46px -14px rgba(33, 22, 92, 0.2);
+}
+
+.glass-card {
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid #EAE8F2;
+  border-radius: 20px;
+  box-shadow: 0 14px 36px -16px rgba(53, 32, 143, 0.16);
+}
+
+.glass-nav {
+  background-color: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #EAE8F2;
+}
+
+@supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
+  .glass-surface {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 20px 50px -14px rgba(53, 32, 143, 0.22);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.76);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 16px 40px -16px rgba(53, 32, 143, 0.18);
+  }
+
+  .glass-nav {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(234, 232, 242, 0.85);
+  }
 }
 
 @keyframes marqueeScroll {
@@ -58,11 +125,39 @@
   animation-play-state: paused;
 }
 
+@keyframes subtlePulse {
+  0%, 100% {
+    box-shadow: 0 8px 20px rgba(53, 32, 143, 0.28), 0 0 0 0 rgba(112, 72, 232, 0.32);
+  }
+  50% {
+    box-shadow: 0 10px 24px rgba(53, 32, 143, 0.34), 0 0 0 7px rgba(112, 72, 232, 0);
+  }
+}
+
+@keyframes whatsappPulse {
+  0%, 100% {
+    box-shadow: 0 8px 20px rgba(29, 185, 84, 0.32), 0 0 0 0 rgba(37, 211, 102, 0.34);
+  }
+  50% {
+    box-shadow: 0 10px 24px rgba(29, 185, 84, 0.38), 0 0 0 7px rgba(37, 211, 102, 0);
+  }
+}
+
+.animate-subtle-pulse {
+  animation: subtlePulse 2.8s ease-in-out infinite;
+}
+
+.animate-whatsapp-pulse {
+  animation: whatsappPulse 2.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee {
+  .animate-marquee,
+  .animate-subtle-pulse,
+  .animate-whatsapp-pulse {
     animation: none;
   }
 }
@@ -70,7 +165,7 @@
 .emi-range-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 5px;
+  height: 6px;
   border-radius: 9999px;
   outline: none;
 }
@@ -78,29 +173,29 @@
 .emi-range-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
-  background: #16845B;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 0 0 5px rgba(22, 132, 91, 0.22);
+  background: #7048E8;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 0 0 5px rgba(112, 72, 232, 0.2);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .emi-range-slider::-webkit-slider-thumb:hover {
   transform: scale(1.1);
-  box-shadow: 0 0 0 7px rgba(22, 132, 91, 0.28);
+  background: #35208F;
+  box-shadow: 0 0 0 7px rgba(112, 72, 232, 0.28);
 }
 
 .emi-range-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
-  background: #16845B;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 0 0 5px rgba(22, 132, 91, 0.22);
+  background: #7048E8;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 0 0 5px rgba(112, 72, 232, 0.2);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
-

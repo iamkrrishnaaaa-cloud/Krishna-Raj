@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 import { storageService } from '../services/storageService';
-import type { DemoUser } from '../types';
+import type { DemoUser, Property } from '../types';
 
 export interface EnquiryModalConfig {
   isOpen: boolean;
@@ -12,6 +12,7 @@ export interface EnquiryModalConfig {
 export interface GroupJoinModalConfig {
   isOpen: boolean;
   preferredProject: string;
+  pendingBrochureProperty: Property | null;
 }
 
 export interface AuthModalConfig {
@@ -29,7 +30,10 @@ interface AppContextValue {
   openEnquiryModal: (opts?: Partial<Omit<EnquiryModalConfig, 'isOpen'>>) => void;
   closeEnquiryModal: () => void;
   groupJoinModal: GroupJoinModalConfig;
-  openGroupJoinModal: (preferredProject?: string) => void;
+  openGroupJoinModal: (
+    preferredProject?: string,
+    opts?: { pendingBrochureProperty?: Property | null }
+  ) => void;
   closeGroupJoinModal: () => void;
   authModal: AuthModalConfig;
   openAuthModal: (mode?: 'signin' | 'get-started') => void;
@@ -52,6 +56,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [groupJoinModal, setGroupJoinModal] = useState<GroupJoinModalConfig>({
     isOpen: false,
     preferredProject: '',
+    pendingBrochureProperty: null,
   });
 
   const [authModal, setAuthModal] = useState<AuthModalConfig>({
@@ -89,11 +94,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const closeEnquiryModal = () => setEnquiryModal((prev) => ({ ...prev, isOpen: false }));
 
-  const openGroupJoinModal = (preferredProject = '') => {
-    setGroupJoinModal({ isOpen: true, preferredProject });
+  const openGroupJoinModal = (
+    preferredProject = '',
+    opts?: { pendingBrochureProperty?: Property | null }
+  ) => {
+    setGroupJoinModal({
+      isOpen: true,
+      preferredProject,
+      pendingBrochureProperty: opts?.pendingBrochureProperty ?? null,
+    });
   };
 
-  const closeGroupJoinModal = () => setGroupJoinModal((prev) => ({ ...prev, isOpen: false }));
+  const closeGroupJoinModal = () =>
+    setGroupJoinModal((prev) => ({ ...prev, isOpen: false, pendingBrochureProperty: null }));
 
   const openAuthModal = (mode: 'signin' | 'get-started' = 'signin') => {
     setAuthModal({ isOpen: true, mode });
