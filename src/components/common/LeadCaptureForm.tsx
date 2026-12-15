@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { SAMPLE_PROPERTIES } from '../../data/propertiesData';
 import { SITE_CONFIG, getWhatsAppEnquiryUrl } from '../../config/siteConfig';
+import { useAppContext } from '../../context/AppContext';
 import { storageService } from '../../services/storageService';
 import { trackConversionEvent } from '../../utils/analytics';
 
@@ -43,9 +44,12 @@ export function LeadCaptureForm({
   submitLabel = 'Submit Advisory Enquiry',
   onSuccess,
 }: LeadCaptureFormProps) {
-  const [fullName, setFullName] = useState('');
-  const [mobileNumber, setMobileNumber] = useState('');
-  const [email, setEmail] = useState('');
+  const { properties, currentUser, authToken } = useAppContext();
+  const projectList = properties.length > 0 ? properties : SAMPLE_PROPERTIES;
+
+  const [fullName, setFullName] = useState(currentUser?.fullName || '');
+  const [mobileNumber, setMobileNumber] = useState(currentUser?.phone || '');
+  const [email, setEmail] = useState(currentUser?.email || '');
   const [preferredLocation, setPreferredLocation] = useState(defaultLocation);
   const [propertyType, setPropertyType] = useState(defaultPropertyType);
   const [preferredProject, setPreferredProject] = useState(defaultProject);
@@ -57,6 +61,14 @@ export function LeadCaptureForm({
   const [membershipInterest, setMembershipInterest] = useState(defaultMembershipInterest);
   const [additionalRequirements, setAdditionalRequirements] = useState(defaultRequirements);
   const [consentAccepted, setConsentAccepted] = useState(false);
+
+  useEffect(() => {
+    if (currentUser) {
+      setFullName((prev) => prev || currentUser.fullName);
+      setEmail((prev) => prev || currentUser.email);
+      setMobileNumber((prev) => prev || currentUser.phone || '');
+    }
+  }, [currentUser]);
 
   // Bot & spam defense
   const [websiteUrl, setWebsiteUrl] = useState('');
@@ -132,9 +144,13 @@ export function LeadCaptureForm({
 
     setSubmitting(true);
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (authToken) {
+        headers.Authorization = `Bearer ${authToken}`;
+      }
       const res = await fetch('/api/leads', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           fullName: trimmedName,
           mobileNumber: trimmedPhone,
@@ -325,11 +341,10 @@ export function LeadCaptureForm({
             onChange={(e) => setPreferredLocation(e.target.value)}
             className="w-full min-h-[44px] rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-sm text-[#17162B] focus:border-[#7048E8] focus:outline-none"
           >
-            <option value="Noida">Noida / Noida Expressway</option>
+            <option value="Noida">Noida</option>
             <option value="Greater Noida">Greater Noida</option>
             <option value="Yamuna Expressway">Yamuna Expressway</option>
-            <option value="Gurugram">Gurugram</option>
-            <option value="Delhi">New Delhi</option>
+            <option value="Delhi">Delhi</option>
           </select>
         </div>
       </div>
@@ -344,11 +359,13 @@ export function LeadCaptureForm({
             onChange={(e) => setPropertyType(e.target.value)}
             className="w-full min-h-[44px] rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-sm text-[#17162B] focus:border-[#7048E8] focus:outline-none"
           >
-            <option value="3 BHK">3 BHK Apartment</option>
-            <option value="4 BHK">4 BHK Luxury</option>
-            <option value="5 BHK">5 BHK Sky Suite</option>
-            <option value="Penthouse / Duplex">Penthouse / Duplex</option>
+            <option value="3 BHK">Residential · 3 BHK Apartment</option>
+            <option value="4 BHK">Residential · 4 BHK Luxury</option>
+            <option value="5 BHK">Residential · 5 BHK Sky Suite</option>
+            <option value="Penthouse / Duplex">Residential · Penthouse / Duplex</option>
             <option value="Residential Plot / Villa">Residential Plot / Villa</option>
+            <option value="Commercial Property">Commercial Space / Office / Retail</option>
+            <option value="Industrial Property">Industrial Land / Warehouse / Factory</option>
           </select>
         </div>
         <div className="min-w-0">
@@ -413,7 +430,7 @@ export function LeadCaptureForm({
             onChange={(e) => setPreferredProject(e.target.value)}
             className="w-full min-h-[44px] rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-sm text-[#17162B] focus:border-[#7048E8] focus:outline-none"
           >
-            {SAMPLE_PROPERTIES.map((prop) => (
+            {projectList.map((prop) => (
               <option key={prop.id} value={prop.name}>
                 {prop.name} ({prop.location})
               </option>
@@ -450,7 +467,7 @@ export function LeadCaptureForm({
         />
       </div>
 
-      {/* Group & ₹1,000 Membership Checkboxes */}
+      {/* Group & ₹1,100 Membership Checkboxes */}
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#666579]">
         <label className="inline-flex items-center gap-2 cursor-pointer">
           <input

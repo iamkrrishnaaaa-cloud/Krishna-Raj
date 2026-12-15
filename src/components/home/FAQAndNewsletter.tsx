@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ChevronDown, CheckCircle2, AlertCircle, Mail } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FAQ_ITEMS } from '../../data/platformData';
+import { useAppContext } from '../../context/AppContext';
 import { storageService } from '../../services/storageService';
 import type { FAQItem } from '../../types';
 
@@ -13,19 +14,22 @@ const CATEGORIES: FAQItem['category'][] = [
 ];
 
 export function FAQSection() {
+  const { faqs } = useAppContext();
+  const faqList = faqs.length > 0 ? faqs : FAQ_ITEMS;
+
   const [selectedCategory, setSelectedCategory] = useState<FAQItem['category']>(
     'About Property Group Buying'
   );
-  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(faqList[0]?.id ?? null);
 
   const visibleFaqs = useMemo(
-    () => FAQ_ITEMS.filter((item) => item.category === selectedCategory),
-    [selectedCategory]
+    () => faqList.filter((item) => item.category === selectedCategory),
+    [faqList, selectedCategory]
   );
 
   const handleSelectCategory = (cat: FAQItem['category']) => {
     setSelectedCategory(cat);
-    const first = FAQ_ITEMS.find((f) => f.category === cat);
+    const first = faqList.find((f) => f.category === cat);
     setOpenFaqId(first ? first.id : null);
   };
 

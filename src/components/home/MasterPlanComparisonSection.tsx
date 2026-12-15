@@ -123,10 +123,10 @@ export function MasterPlanComparisonSection() {
 
           {/* Right: Interactive Before / After Comparison Slider */}
           <div className="lg:col-span-7">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#666579] mb-2.5 px-1">
+            <div className="flex items-center justify-between gap-2 text-[10px] min-[380px]:text-xs font-semibold text-[#666579] mb-2.5 px-1">
               <span>Developer Brochure View</span>
-              <span className="text-[#7048E8]">Drag Slider to Compare</span>
-              <span>Property Group Buying Audit</span>
+              <span className="text-[#7048E8] text-center">Drag Slider</span>
+              <span className="text-right">Master Plan Audit</span>
             </div>
 
             <div
@@ -209,7 +209,7 @@ export function MasterPlanComparisonSection() {
                         setActiveMarker(marker.id);
                       }}
                       style={{ left: `${marker.xPct}%`, top: `${marker.yPct}%` }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold shadow-lg transition-transform cursor-pointer whitespace-nowrap ${
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-lg px-2 sm:px-2.5 py-1 sm:py-1.5 text-[9.5px] sm:text-[11px] font-semibold shadow-lg transition-transform cursor-pointer whitespace-nowrap ${
                         isActive
                           ? 'bg-[#7048E8] text-white scale-105 ring-2 ring-white'
                           : 'bg-[#21165C]/95 text-white border border-white/30 hover:scale-105'

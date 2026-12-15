@@ -10,7 +10,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 export function MarketInsightsPage() {
   useDocumentTitle(
     'Market Insights – Real Estate Research & Master Plan Guides',
-    'Read corridor research, RERA checklists, and collective homebuying intelligence for Delhi NCR and Noida.',
+    'Read corridor research, RERA checklists, and collective homebuying intelligence for Noida, Greater Noida, Yamuna Expressway, and Delhi.',
     {
       breadcrumbs: [
         { name: 'Home', path: '/' },
@@ -30,7 +30,7 @@ export function MarketInsightsPage() {
             Market Insights
           </h1>
           <p className="mt-3 text-base text-[#666579]">
-            Practical frameworks on sanctioned master plans, collective buyer economics, and NCR corridor checklists.
+            Practical frameworks on sanctioned master plans, collective buyer economics, and corridor checklists across Noida, Greater Noida, Yamuna Expressway, and Delhi.
           </p>
         </div>
 

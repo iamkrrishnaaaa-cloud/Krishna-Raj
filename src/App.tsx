@@ -6,6 +6,7 @@ import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { FloatingActions } from './components/layout/FloatingActions';
 import { GlobalModals } from './components/modals/GlobalModals';
+import { WebsiteEditorBar } from './components/admin/WebsiteEditorBar';
 import { HomePage } from './pages/HomePage';
 
 const PropertiesPage = lazy(() =>
@@ -56,6 +57,21 @@ const PrivacyPolicyPage = lazy(() =>
 const TermsConditionsPage = lazy(() =>
   import('./pages/AboutContactLegalPages').then((m) => ({ default: m.TermsConditionsPage }))
 );
+const AccountPage = lazy(() =>
+  import('./pages/AccountPage').then((m) => ({ default: m.AccountPage }))
+);
+const AdminLoginPage = lazy(() =>
+  import('./pages/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
+const EmployeeLoginPage = lazy(() =>
+  import('./pages/EmployeeLoginPage').then((m) => ({ default: m.EmployeeLoginPage }))
+);
+const EmployeeDashboardPage = lazy(() =>
+  import('./pages/EmployeeDashboardPage').then((m) => ({ default: m.EmployeeDashboardPage }))
+);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -102,6 +118,11 @@ export default function App() {
                   <Route path="/emi-calculator" element={<EMICalculatorPage />} />
                   <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                   <Route path="/terms-and-conditions" element={<TermsConditionsPage />} />
+                  <Route path="/account" element={<AccountPage />} />
+                  <Route path="/admin/login" element={<AdminLoginPage />} />
+                  <Route path="/admin" element={<AdminDashboardPage />} />
+                  <Route path="/employee/login" element={<EmployeeLoginPage />} />
+                  <Route path="/employee" element={<EmployeeDashboardPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>
@@ -109,6 +130,7 @@ export default function App() {
             <Footer />
             <FloatingActions />
             <GlobalModals />
+            <WebsiteEditorBar />
           </div>
         </BrowserRouter>
       </AppProvider>

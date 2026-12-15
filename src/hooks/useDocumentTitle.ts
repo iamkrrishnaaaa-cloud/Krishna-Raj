@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useAppContext } from '../context/AppContext';
 
 interface SEOOptions {
   breadcrumbs?: { name: string; path: string }[];
@@ -6,13 +7,20 @@ interface SEOOptions {
 }
 
 export function useDocumentTitle(title: string, description?: string, options?: SEOOptions) {
+  const { siteContent } = useAppContext();
+
   useEffect(() => {
-    const fullTitle = title.includes('Property Group Buying')
-      ? title
-      : `${title} | Property Group Buying`;
+    const routePath = window.location.pathname || '/';
+    const seoOverride = siteContent.seoPages?.[routePath];
+    const resolvedTitle = seoOverride?.title?.trim() || title;
+    const resolvedDescription = seoOverride?.description?.trim() || description;
+
+    const fullTitle = resolvedTitle.includes('Property Group Buying')
+      ? resolvedTitle
+      : `${resolvedTitle} | Property Group Buying`;
     document.title = fullTitle;
 
-    const currentUrl = window.location.origin + window.location.pathname;
+    const currentUrl = window.location.origin + routePath;
 
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
@@ -34,21 +42,21 @@ export function useDocumentTitle(title: string, description?: string, options?: 
       document.head.appendChild(meta);
     }
 
-    if (description) {
+    if (resolvedDescription) {
       const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) metaDesc.setAttribute('content', description);
+      if (metaDesc) metaDesc.setAttribute('content', resolvedDescription);
 
       const ogTitle = document.querySelector('meta[property="og:title"]');
       if (ogTitle) ogTitle.setAttribute('content', fullTitle);
 
       const ogDesc = document.querySelector('meta[property="og:description"]');
-      if (ogDesc) ogDesc.setAttribute('content', description);
+      if (ogDesc) ogDesc.setAttribute('content', resolvedDescription);
 
       const twTitle = document.querySelector('meta[name="twitter:title"]');
       if (twTitle) twTitle.setAttribute('content', fullTitle);
 
       const twDesc = document.querySelector('meta[name="twitter:description"]');
-      if (twDesc) twDesc.setAttribute('content', description);
+      if (twDesc) twDesc.setAttribute('content', resolvedDescription);
     }
 
     const scriptId = 'dynamic-route-jsonld';

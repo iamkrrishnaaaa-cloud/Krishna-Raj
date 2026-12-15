@@ -1,0 +1,251 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator document keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered customer profile containing private contact PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "city": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "createdAt", "updatedAt"]
+    },
+    "PropertyListing": {
+      "title": "PropertyListing",
+      "description": "Residential property listing managed by authorized administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "developerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["ready-to-move", "featured", "pre-launch"] },
+        "segment": { "type": "string", "enum": ["Residential", "Commercial", "Industrial"] },
+        "sizeLabel": { "type": "string", "maxLength": 80 },
+        "listingStatus": { "type": "string", "enum": ["Available", "Sold", "Featured"] },
+        "isFeatured": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "googleMapsUrl": { "type": "string", "maxLength": 500 },
+        "startingPriceCr": { "type": "number" },
+        "startingPriceLabel": { "type": "string", "maxLength": 60 },
+        "developerListPriceLabel": { "type": "string", "maxLength": 60 },
+        "overview": { "type": "string", "maxLength": 2500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "developerName", "city", "location", "category", "startingPriceCr", "startingPriceLabel", "updatedAt"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable website copy, contact channels, and UPI payment details.",
+      "type": "object",
+      "properties": {
+        "heroHeadline": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "heroSubtitle": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "upiName": { "type": "string", "maxLength": 120 },
+        "upiQrUrl": { "type": "string", "maxLength": 500 },
+        "officeEmail": { "type": "string", "maxLength": 160 },
+        "officePhone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "officeAddress": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["heroHeadline", "heroSubtitle", "upiId", "officeEmail", "updatedAt"]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "Membership tier configuration managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "priceInr": { "type": "number" },
+        "durationLabel": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "priceInr", "durationLabel", "isActive", "updatedAt"]
+    },
+    "MembershipPayment": {
+      "title": "MembershipPayment",
+      "description": "Customer membership UPI payment submission awaiting admin verification.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountInr": { "type": "number" },
+        "transactionId": { "type": "string", "minLength": 4, "maxLength": 100 },
+        "screenshotUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "userId", "fullName", "email", "phone", "planId", "amountInr", "transactionId", "status", "createdAt", "updatedAt"]
+    },
+    "PropertyEnquiry": {
+      "title": "PropertyEnquiry",
+      "description": "Property group buying enquiry submitted by a prospective homebuyer.",
+      "type": "object",
+      "properties": {
+        "leadId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "budget": { "type": "string", "maxLength": 80 },
+        "preferredLocation": { "type": "string", "maxLength": 120 },
+        "investmentDetails": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["new", "contacted", "scheduled", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["leadId", "userId", "fullName", "phone", "budget", "preferredLocation", "status", "createdAt"]
+    },
+    "EmployeeAccount": {
+      "title": "EmployeeAccount",
+      "description": "Authorized staff account managed strictly by platform administrators with granular property permissions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "designation": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "canAddProperties": { "type": "boolean" },
+        "canEditProperties": { "type": "boolean" },
+        "canDeleteProperties": { "type": "boolean" },
+        "canUploadMedia": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "email", "isActive", "canAddProperties", "canEditProperties", "canDeleteProperties", "canUploadMedia", "createdAt", "updatedAt"]
+    },
+    "DeveloperPartner": {
+      "title": "DeveloperPartner",
+      "description": "Developer profile and logo entry managed by platform administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "shortCode": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "headquarters": { "type": "string", "maxLength": 120 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "shortCode", "updatedAt"]
+    },
+    "TestimonialEntry": {
+      "title": "TestimonialEntry",
+      "description": "Customer testimonial published with admin review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "projectName": { "type": "string", "maxLength": 140 },
+        "city": { "type": "string", "maxLength": 80 },
+        "reviewText": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "rating": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerName", "reviewText", "updatedAt"]
+    },
+    "FaqEntry": {
+      "title": "FaqEntry",
+      "description": "Frequently asked question entry managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 100 },
+        "question": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "answer": { "type": "string", "minLength": 6, "maxLength": 1200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "question", "answer", "updatedAt"]
+    },
+    "CmsVersion": {
+      "title": "CmsVersion",
+      "description": "Admin-only snapshot of website CMS configuration for rollback.",
+      "type": "object",
+      "properties": {
+        "versionId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "publishedBy": { "type": "string", "maxLength": 160 },
+        "note": { "type": "string", "maxLength": 160 },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["versionId", "publishedBy", "savedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UID registry."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/EmployeeAccount" },
+      "description": "Staff accounts and granular permissions strictly managed by platform administrators."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile records strictly restricted to owner and admin."
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/PropertyListing" },
+      "description": "Publicly readable property catalog writable exclusively by verified admins."
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable editable site configuration writable exclusively by admins."
+    },
+    "/cmsVersions/{versionId}": {
+      "schema": { "$ref": "#/entities/CmsVersion" },
+      "description": "Admin-only CMS version snapshots."
+    },
+    "/developers/{developerId}": {
+      "schema": { "$ref": "#/entities/DeveloperPartner" },
+      "description": "Publicly readable developer directory writable exclusively by admins."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/TestimonialEntry" },
+      "description": "Publicly readable verified testimonials writable by admins."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqEntry" },
+      "description": "Publicly readable FAQ items writable exclusively by admins."
+    },
+    "/membershipPlans/{planId}": {
+      "schema": { "$ref": "#/entities/MembershipPlan" },
+      "description": "Membership plans catalog readable by all and editable exclusively by admins."
+    },
+    "/membershipPayments/{paymentId}": {
+      "schema": { "$ref": "#/entities/MembershipPayment" },
+      "description": "Membership UPI payment submissions readable by owner or admin and approved/rejected only by admins."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/PropertyEnquiry" },
+      "description": "Customer group-buying enquiries readable by owner or admin and managed by admins."
+    }
+  }
+}

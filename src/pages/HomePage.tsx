@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Edit3,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -21,6 +22,8 @@ import { useAppContext } from '../context/AppContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { PropertySearchBar } from '../components/home/PropertySearchBar';
 import { PropertyCard } from '../components/common/PropertyCard';
+import { DeveloperLogo } from '../components/common/DeveloperLogo';
+import { SmartRecommendationsSection } from '../components/common/SmartRecommendationsSection';
 import { EMICalculatorWidget } from '../components/common/EMICalculatorWidget';
 import { MasterPlanComparisonSection } from '../components/home/MasterPlanComparisonSection';
 import {
@@ -33,10 +36,10 @@ import { FAQSection, NewsletterSection } from '../components/home/FAQAndNewslett
 import type { PropertyCategory } from '../types';
 
 const POPULAR_SEARCHES = [
-  { label: 'Noida Expressway', to: '/properties?city=Noida' },
-  { label: 'Sector 150', to: '/properties?location=Sector+150' },
-  { label: 'Gurugram', to: '/properties?city=Gurugram' },
-  { label: 'New Delhi', to: '/properties?city=Delhi' },
+  { label: 'Noida', to: '/properties?city=Noida' },
+  { label: 'Greater Noida', to: '/properties?city=Greater+Noida' },
+  { label: 'Yamuna Expressway', to: '/properties?city=Yamuna+Expressway' },
+  { label: 'Delhi', to: '/properties?city=Delhi' },
   { label: 'Under ₹3 Cr', to: '/properties?budget=under-3' },
   { label: '3 BHK', to: '/properties?propertyType=3+BHK' },
   { label: 'Ready to Move', to: '/properties?inventory=ready-to-move' },
@@ -109,7 +112,7 @@ function HeroHighlightCarousel() {
         onClick={() => setActiveSlide((s) => (s + 1) % HERO_HIGHLIGHT_SLIDES.length)}
         role="region"
         aria-label="Platform key assurances"
-        className="relative overflow-hidden rounded-2xl border border-[#EAE8F2] bg-gradient-to-br from-[#F7F5FF] via-white to-[#F0EDFF] p-5 sm:p-7 shadow-[0_14px_38px_-16px_rgba(53,32,143,0.14)] cursor-pointer select-none"
+        className="glass-card relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#F7F5FF] via-white to-[#F0EDFF] p-3.5 min-[380px]:p-5 sm:p-7 shadow-[0_14px_38px_-16px_rgba(53,32,143,0.14)] cursor-pointer select-none"
       >
         <AnimatePresence mode="wait">
           <motion.div
@@ -118,19 +121,19 @@ function HeroHighlightCarousel() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -14 }}
             transition={{ duration: 0.28, ease: 'easeOut' }}
-            className="grid grid-cols-12 items-center gap-3 sm:gap-6"
+            className="grid grid-cols-12 items-center gap-2.5 min-[380px]:gap-3 sm:gap-6"
           >
-            <div className="col-span-7 sm:col-span-7 space-y-2">
-              <div className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[#7048E8] uppercase">
+            <div className="col-span-7 space-y-1.5 sm:space-y-2 min-w-0">
+              <div className="text-[9.5px] min-[380px]:text-[10px] sm:text-[11px] font-bold tracking-wider text-[#7048E8] uppercase">
                 {current.eyebrow}
               </div>
-              <h2 className="font-display text-lg sm:text-2xl font-bold text-[#21165C] leading-tight">
+              <h2 className="font-display text-base min-[380px]:text-lg sm:text-2xl font-bold text-[#21165C] leading-tight">
                 {current.title}
               </h2>
-              <p className="text-sm sm:text-lg font-bold leading-snug text-[#35208F]">
+              <p className="text-xs min-[380px]:text-sm sm:text-lg font-bold leading-snug text-[#35208F]">
                 {current.headline}
               </p>
-              <p className="text-xs sm:text-sm leading-relaxed text-[#666579] max-w-xl">
+              <p className="text-[11px] min-[380px]:text-xs sm:text-sm leading-relaxed text-[#666579] max-w-xl">
                 {current.description}
               </p>
             </div>
@@ -138,7 +141,7 @@ function HeroHighlightCarousel() {
             {/* Right: Framed Property Image + Animated Floating Crest */}
             <div className="col-span-5 flex flex-col items-center justify-center relative">
               <div className="relative flex flex-col items-center w-full max-w-[190px]">
-                <div className="relative h-24 w-full sm:h-30 overflow-hidden rounded-2xl border border-[#E6DFFF] shadow-md bg-[#21165C]">
+                <div className="relative h-20 min-[380px]:h-24 w-full sm:h-30 overflow-hidden rounded-2xl border border-[#E6DFFF] shadow-md bg-[#21165C]">
                   <motion.img
                     src={current.image}
                     alt={current.imageCaption}
@@ -250,7 +253,9 @@ function PropertyCarouselRow({
   subtitle: string;
   category: PropertyCategory;
 }) {
-  const allInCategory = SAMPLE_PROPERTIES.filter((p) => p.category === category);
+  const { properties } = useAppContext();
+  const catalog = properties.length > 0 ? properties : SAMPLE_PROPERTIES;
+  const allInCategory = catalog.filter((p) => p.category === category);
   const [offset, setOffset] = useState(0);
   const [showAll, setShowAll] = useState(false);
 
@@ -322,18 +327,31 @@ function PropertyCarouselRow({
 }
 
 export function HomePage() {
+  const {
+    openEnquiryModal,
+    openGroupJoinModal,
+    siteContent,
+    developers,
+    faqs,
+    adminToken,
+    editorQuickEdit,
+    openEditorSectionDrawer,
+  } = useAppContext();
+
+  const liveDevelopers = developers.length > 0 ? developers : DEVELOPER_PARTNERS;
+  const liveFaqs = faqs.length > 0 ? faqs : FAQ_ITEMS;
+
   useDocumentTitle(
     'Property Group Buying – Shared Dreams. Smart Ownership.',
     'Join 3–7 like-minded buyers in the same residential project and negotiate directly with developers while every member buys their own apartment.',
     {
-      faqItems: FAQ_ITEMS.slice(0, 6).map((f) => ({
+      faqItems: liveFaqs.slice(0, 6).map((f) => ({
         question: f.question,
         answer: f.answer,
       })),
     }
   );
 
-  const { openEnquiryModal, openGroupJoinModal } = useAppContext();
   const [marqueeOffset, setMarqueeOffset] = useState(0);
   const [heroQuery, setHeroQuery] = useState('');
   const navigate = useNavigate();
@@ -375,51 +393,77 @@ export function HomePage() {
               <rect width="100%" height="100%" fill="url(#heroLavenderGrid)" />
             </svg>
 
-            {/* Luxury Residential Architecture Visual on Right */}
+            {/* Luxury Residential Architecture Visual on Right (preserved visibly across mobile & desktop) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 top-0 bottom-0 w-full sm:w-[54%] lg:w-[52%] overflow-hidden"
+              className="pointer-events-none absolute right-0 top-0 bottom-0 w-[56%] sm:w-[54%] lg:w-[52%] overflow-hidden"
             >
               <motion.img
-                src={SITE_CONFIG.images.luxuryHero}
+                src={siteContent.heroImageUrl || SITE_CONFIG.images.luxuryHero}
                 alt="Luxury contemporary villa and residential glass towers"
                 fetchPriority="high"
                 decoding="async"
-                sizes="(max-width: 640px) 100vw, 52vw"
+                sizes="(max-width: 640px) 56vw, 52vw"
                 referrerPolicy="no-referrer"
                 animate={{ scale: [1, 1.04, 1] }}
                 transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-                className="h-full w-full object-cover object-center opacity-25 sm:opacity-85 sm:[mask-image:linear-gradient(to_right,transparent_0%,black_34%,black_100%)]"
+                className="h-full w-full object-cover object-center opacity-55 sm:opacity-85 [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.45)_34%,black_100%)]"
               />
             </div>
 
-            <div className="relative z-10 max-w-xl space-y-4">
+            {adminToken && editorQuickEdit && (
+              <button
+                type="button"
+                onClick={() => openEditorSectionDrawer('hero')}
+                className="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#21165C] px-3 py-1.5 text-xs font-semibold text-white shadow-md hover:bg-[#35208F] cursor-pointer"
+              >
+                <Edit3 className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                <span>Edit Hero</span>
+              </button>
+            )}
+
+            <div className="relative z-10 max-w-xl space-y-3.5 sm:space-y-4">
               {/* Top Eyebrow */}
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DFFF] bg-white/90 px-3.5 py-1 text-[11px] sm:text-xs font-semibold text-[#35208F] shadow-2xs">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DFFF] bg-white/90 px-3 sm:px-3.5 py-1 text-[10.5px] sm:text-xs font-semibold text-[#35208F] shadow-2xs backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5 text-[#7048E8]" />
-                <span>Group Power + Verified Audits</span>
+                <span>{siteContent.heroBadge || 'Group Power + Verified Audits'}</span>
               </div>
 
               {/* Bold Poppins Headline */}
-              <h1 className="font-display text-[2.2rem] sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] tracking-tight text-[#21165C]">
-                Access Deals,
-                <span className="block text-purple-gradient">Buy Better</span>
-              </h1>
+              {siteContent.heroHeadline &&
+              siteContent.heroHeadline !== 'Access Deals, Buy Better' ? (
+                <h1 className="font-display text-[1.95rem] min-[380px]:text-[2.25rem] sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] tracking-tight text-[#21165C] drop-shadow-[0_1px_8px_rgba(247,245,255,0.85)]">
+                  {siteContent.heroHeadline}
+                </h1>
+              ) : (
+                <h1 className="font-display text-[1.95rem] min-[380px]:text-[2.25rem] sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.06] tracking-tight text-[#21165C] drop-shadow-[0_1px_8px_rgba(247,245,255,0.85)]">
+                  Access Deals,
+                  <span className="block text-purple-gradient">Buy Better</span>
+                </h1>
+              )}
 
-              <p className="max-w-[92%] sm:max-w-md text-sm sm:text-lg font-medium leading-relaxed text-[#666579]">
-                Get <strong className="font-bold text-[#35208F]">Group Discounts</strong> + 100%
-                verified brokerage savings on your dream home.
-              </p>
+              {siteContent.heroSubtitle &&
+              siteContent.heroSubtitle !==
+                'Get Group Discounts + 100% verified brokerage savings on your dream home.' ? (
+                <p className="max-w-[85%] min-[380px]:max-w-[88%] sm:max-w-md rounded-xl bg-[#F7F5FF]/70 sm:bg-transparent px-2.5 py-1.5 sm:p-0 backdrop-blur-[3px] sm:backdrop-blur-none text-xs min-[380px]:text-sm sm:text-lg font-medium leading-relaxed text-[#4F4E63] sm:text-[#666579]">
+                  {siteContent.heroSubtitle}
+                </p>
+              ) : (
+                <p className="max-w-[85%] min-[380px]:max-w-[88%] sm:max-w-md rounded-xl bg-[#F7F5FF]/70 sm:bg-transparent px-2.5 py-1.5 sm:p-0 backdrop-blur-[3px] sm:backdrop-blur-none text-xs min-[380px]:text-sm sm:text-lg font-medium leading-relaxed text-[#4F4E63] sm:text-[#666579]">
+                  Get <strong className="font-bold text-[#35208F]">Group Discounts</strong> + 100%
+                  verified brokerage savings on your dream home.
+                </p>
+              )}
 
               {/* Become Member Gradient Pill CTA + Direct Advisory Enquiry */}
-              <div className="pt-1 flex flex-wrap items-center gap-3">
+              <div className="pt-1 flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => openGroupJoinModal()}
-                  className="group inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-purple-gradient pl-6 pr-2.5 py-2.5 text-sm sm:text-base font-bold text-white shadow-[0_14px_30px_-10px_rgba(56,35,165,0.6)] transition-transform hover:scale-[1.02] cursor-pointer"
+                  className="group inline-flex min-h-[46px] sm:min-h-[48px] items-center gap-2 sm:gap-2.5 rounded-full bg-purple-gradient pl-5 sm:pl-6 pr-2 sm:pr-2.5 py-2 sm:py-2.5 text-xs min-[380px]:text-sm sm:text-base font-bold text-white shadow-[0_14px_30px_-10px_rgba(56,35,165,0.6)] transition-transform hover:scale-[1.02] cursor-pointer"
                 >
-                  <span>Become Member</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#35208F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <span>{siteContent.heroPrimaryCta || 'Become Member'}</span>
+                  <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white text-[#35208F] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </button>
@@ -431,9 +475,9 @@ export function HomePage() {
                       heading: 'Request Priority Group Advisory',
                     })
                   }
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#35208F]/20 bg-white/85 px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#21165C] backdrop-blur-md hover:bg-white cursor-pointer shadow-2xs"
+                  className="inline-flex min-h-[46px] sm:min-h-[48px] items-center gap-2 rounded-full border border-[#35208F]/20 bg-white/88 px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#21165C] backdrop-blur-md hover:bg-white cursor-pointer shadow-2xs"
                 >
-                  <span>Book Free Consultation</span>
+                  <span>{siteContent.heroSecondaryCta || 'Book Free Consultation'}</span>
                 </button>
               </div>
             </div>
@@ -492,27 +536,42 @@ export function HomePage() {
           </div>
 
           {/* Compact Group & Cashback Value Cards */}
-          <div className="mt-6 mx-auto max-w-5xl rounded-2xl border border-[#EAE8F2] bg-[#F0EDFF]/75 p-4 sm:p-6 shadow-2xs">
+          <div className="mt-6 mx-auto max-w-5xl rounded-2xl border border-[#EAE8F2] bg-[#F0EDFF]/75 p-4 sm:p-6 shadow-2xs relative">
+            {adminToken && editorQuickEdit && (
+              <button
+                type="button"
+                onClick={() => openEditorSectionDrawer('stats')}
+                className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#21165C] px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
+              >
+                <Edit3 className="h-3 w-3 text-[#C4B5FD]" />
+                <span>Edit Cards &amp; Stats</span>
+              </button>
+            )}
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-base font-bold text-[#21165C]">Buy as a Group</h2>
+                  <h2 className="font-display text-base font-bold text-[#21165C]">
+                    {siteContent.groupCardTitle || 'Buy as a Group'}
+                  </h2>
                   <button
                     type="button"
                     onClick={() => openGroupJoinModal()}
                     className="rounded-full bg-purple-gradient px-3 py-1 text-[11px] font-semibold text-white hover:opacity-95 cursor-pointer"
                   >
-                    Get 5–10% Extra Discount*
+                    {siteContent.groupCardBadge || 'Get 5–10% Extra Discount*'}
                   </button>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#666579]">
-                  Join 3–7 buyers in the same project and negotiate directly with the developer. Each member buys their own apartment.
+                  {siteContent.groupCardDesc ||
+                    'Join 3–7 buyers in the same project and negotiate directly with the developer. Each member buys their own apartment.'}
                 </p>
               </div>
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-base font-bold text-[#21165C]">Get 3–5% Cashback*</h2>
+                  <h2 className="font-display text-base font-bold text-[#21165C]">
+                    {siteContent.cashbackCardTitle || 'Get 3–5% Cashback*'}
+                  </h2>
                   <button
                     type="button"
                     onClick={() =>
@@ -523,22 +582,31 @@ export function HomePage() {
                     }
                     className="rounded-full bg-[#21165C] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#35208F] cursor-pointer"
                   >
-                    Illustrative offer
+                    {siteContent.cashbackCardBadge || 'Illustrative offer'}
                   </button>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#666579]">
-                  We pass back our brokerage as extra savings (subject to eligibility and terms). On a ₹2 Cr home, savings are calculated per project.
+                  {siteContent.cashbackCardDesc ||
+                    'We pass back our brokerage as extra savings (subject to eligibility and terms). On a ₹2 Cr home, savings are calculated per project.'}
                 </p>
               </div>
             </div>
           </div>
 
           <div className="mt-5 text-center space-y-2.5">
-            <div className="mx-auto inline-block rounded-2xl sm:rounded-full border border-[#E6DFFF] bg-white px-4 py-2 sm:px-6 text-xs sm:text-sm font-medium text-[#17162B] shadow-2xs">
-              We have saved <strong className="font-bold text-[#35208F]">₹[XX] Cr</strong> for{' '}
-              <strong className="font-bold text-[#35208F]">[XXX]+</strong> families. Buyers save{' '}
-              <strong className="font-bold text-[#35208F]">[XX]%</strong> (illustrative placeholders pending audit).
-            </div>
+            {siteContent.savingsBannerText &&
+            siteContent.savingsBannerText !==
+              'We have saved ₹[XX] Cr for [XXX]+ families. Buyers save [XX]% (illustrative placeholders pending audit).' ? (
+              <div className="mx-auto inline-block rounded-2xl sm:rounded-full border border-[#E6DFFF] bg-white px-4 py-2 sm:px-6 text-xs sm:text-sm font-medium text-[#17162B] shadow-2xs">
+                {siteContent.savingsBannerText}
+              </div>
+            ) : (
+              <div className="mx-auto inline-block rounded-2xl sm:rounded-full border border-[#E6DFFF] bg-white px-4 py-2 sm:px-6 text-xs sm:text-sm font-medium text-[#17162B] shadow-2xs">
+                We have saved <strong className="font-bold text-[#35208F]">₹[XX] Cr</strong> for{' '}
+                <strong className="font-bold text-[#35208F]">[XXX]+</strong> families. Buyers save{' '}
+                <strong className="font-bold text-[#35208F]">[XX]%</strong> (illustrative placeholders pending audit).
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -548,32 +616,77 @@ export function HomePage() {
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="rounded-2xl border border-[#EAE8F2] bg-white p-6 sm:p-8 text-center shadow-[0_12px_34px_-16px_rgba(33,22,92,0.12)]">
             <p className="text-xs font-semibold tracking-wider text-[#7048E8] uppercase">
-              Collective Savings Benchmarks (Illustrative Placeholders)
+              {siteContent.trustEyebrow || 'Collective Savings Benchmarks (Illustrative Placeholders)'}
             </p>
             <p className="mt-2 text-sm sm:text-base text-[#666579] max-w-2xl mx-auto">
-              We negotiate directly with developers as a group, aiming for institutional pricing and passing our brokerage back to you as extra savings.
+              {siteContent.trustSubtitle ||
+                'We negotiate directly with developers as a group, aiming for institutional pricing and passing our brokerage back to you as extra savings.'}
             </p>
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <AnimatedCounter
-                target={25}
-                prefix="₹"
-                suffix=" Cr*"
-                label="Total Savings Target"
-                sublabel="Placeholder benchmark — pending audit"
-              />
-              <AnimatedCounter
-                target={150}
-                suffix="+"
-                label="Families Benefited Target"
-                sublabel="Placeholder benchmark — pending audit"
-              />
-              <AnimatedCounter
-                target={10}
-                prefix="5–"
-                suffix="%"
-                label="Illustrative Extra Discount"
-                sublabel="Subject to developer confirmation"
-              />
+            <div className="mt-6 grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3 sm:gap-4">
+              {siteContent.stat1Value && siteContent.stat1Value !== '₹25 Cr*' ? (
+                <div className="rounded-2xl border border-[#EAE8F2] bg-[#F8F7FF] p-5 text-center">
+                  <div className="font-mono text-2xl sm:text-3xl font-bold text-[#35208F] tabular-nums">
+                    {siteContent.stat1Value}
+                  </div>
+                  <div className="mt-1.5 text-sm font-semibold text-[#21165C]">
+                    {siteContent.stat1Label || 'Total Savings Target'}
+                  </div>
+                  <div className="mt-1 text-[11px] text-[#85839A]">
+                    {siteContent.stat1Sublabel || ''}
+                  </div>
+                </div>
+              ) : (
+                <AnimatedCounter
+                  target={25}
+                  prefix="₹"
+                  suffix=" Cr*"
+                  label={siteContent.stat1Label || 'Total Savings Target'}
+                  sublabel={siteContent.stat1Sublabel || 'Placeholder benchmark — pending audit'}
+                />
+              )}
+
+              {siteContent.stat2Value && siteContent.stat2Value !== '150+' ? (
+                <div className="rounded-2xl border border-[#EAE8F2] bg-[#F8F7FF] p-5 text-center">
+                  <div className="font-mono text-2xl sm:text-3xl font-bold text-[#35208F] tabular-nums">
+                    {siteContent.stat2Value}
+                  </div>
+                  <div className="mt-1.5 text-sm font-semibold text-[#21165C]">
+                    {siteContent.stat2Label || 'Families Benefited Target'}
+                  </div>
+                  <div className="mt-1 text-[11px] text-[#85839A]">
+                    {siteContent.stat2Sublabel || ''}
+                  </div>
+                </div>
+              ) : (
+                <AnimatedCounter
+                  target={150}
+                  suffix="+"
+                  label={siteContent.stat2Label || 'Families Benefited Target'}
+                  sublabel={siteContent.stat2Sublabel || 'Placeholder benchmark — pending audit'}
+                />
+              )}
+
+              {siteContent.stat3Value && siteContent.stat3Value !== '5–10%' ? (
+                <div className="rounded-2xl border border-[#EAE8F2] bg-[#F8F7FF] p-5 text-center">
+                  <div className="font-mono text-2xl sm:text-3xl font-bold text-[#35208F] tabular-nums">
+                    {siteContent.stat3Value}
+                  </div>
+                  <div className="mt-1.5 text-sm font-semibold text-[#21165C]">
+                    {siteContent.stat3Label || 'Illustrative Extra Discount'}
+                  </div>
+                  <div className="mt-1 text-[11px] text-[#85839A]">
+                    {siteContent.stat3Sublabel || ''}
+                  </div>
+                </div>
+              ) : (
+                <AnimatedCounter
+                  target={10}
+                  prefix="5–"
+                  suffix="%"
+                  label={siteContent.stat3Label || 'Illustrative Extra Discount'}
+                  sublabel={siteContent.stat3Sublabel || 'Subject to developer confirmation'}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -591,7 +704,7 @@ export function HomePage() {
                 type="button"
                 onClick={() =>
                   setMarqueeOffset(
-                    (o) => (o - 1 + DEVELOPER_PARTNERS.length) % DEVELOPER_PARTNERS.length
+                    (o) => (o - 1 + liveDevelopers.length) % liveDevelopers.length
                   )
                 }
                 aria-label="Previous developer logo"
@@ -601,7 +714,7 @@ export function HomePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setMarqueeOffset((o) => (o + 1) % DEVELOPER_PARTNERS.length)}
+                onClick={() => setMarqueeOffset((o) => (o + 1) % liveDevelopers.length)}
                 aria-label="Next developer logo"
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#EAE8F2] text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
               >
@@ -611,22 +724,23 @@ export function HomePage() {
           </div>
 
           <div className="relative overflow-hidden">
-            <div className="animate-marquee gap-5">
-              {[...DEVELOPER_PARTNERS, ...DEVELOPER_PARTNERS].map((dev, idx) => {
+            <div className="animate-marquee gap-4 sm:gap-5">
+              {[...liveDevelopers, ...liveDevelopers].map((dev, idx) => {
                 const shifted =
-                  DEVELOPER_PARTNERS[(idx + marqueeOffset) % DEVELOPER_PARTNERS.length];
+                  liveDevelopers[(idx + marqueeOffset) % liveDevelopers.length];
                 return (
                   <Link
                     key={`${shifted.id}-${idx}`}
                     to={`/properties?developer=${encodeURIComponent(shifted.shortCode)}`}
-                    className="flex min-w-[165px] items-center justify-center gap-3 rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-5 py-3 transition-colors hover:border-[#7048E8]/45 hover:bg-[#F0EDFF]"
+                    className="block shrink-0"
                   >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-gradient font-mono text-[10px] font-bold text-white">
-                      {shifted.shortCode.slice(0, 3)}
-                    </span>
-                    <span className="font-display text-sm font-bold text-[#21165C]">
-                      {shifted.shortCode}
-                    </span>
+                    <DeveloperLogo
+                      developerId={shifted.id}
+                      developerName={shifted.name}
+                      shortCode={shifted.shortCode}
+                      logoUrl={shifted.logoUrl}
+                      variant="marquee"
+                    />
                   </Link>
                 );
               })}
@@ -648,21 +762,52 @@ export function HomePage() {
       {/* SECTION 6: 3 STACKED PROPERTY LISTING CATEGORIES */}
       <section className="py-12 lg:py-16 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
+          {adminToken && editorQuickEdit && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7048E8]/30 bg-[#F8F7FF] px-4 py-3 text-xs">
+              <span className="font-semibold text-[#21165C]">
+                Editor Tools: Manage Property Projects or Section Headings
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  to="/admin?tab=properties&action=new"
+                  className="rounded-xl bg-purple-gradient px-3.5 py-1.5 font-semibold text-white"
+                >
+                  + Add New Project
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openEditorSectionDrawer('sections')}
+                  className="rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-1.5 font-semibold text-[#35208F] cursor-pointer"
+                >
+                  Edit Section Titles
+                </button>
+              </div>
+            </div>
+          )}
           <PropertyCarouselRow
-            title="Fast Selling · Ready to Move Properties"
-            subtitle="Sample ready and near-possession listings eligible for 3–7 buyer group inquiries."
+            title={siteContent.readySectionTitle || 'Fast Selling · Ready to Move Properties'}
+            subtitle={
+              siteContent.readySectionSubtitle ||
+              'Sample ready and near-possession listings eligible for 3–7 buyer group inquiries.'
+            }
             category="ready-to-move"
           />
 
           <PropertyCarouselRow
-            title="Featured Properties"
-            subtitle="Flagship luxury residential samples along the Noida Expressway corridor."
+            title={siteContent.featuredSectionTitle || 'Featured Properties'}
+            subtitle={
+              siteContent.featuredSectionSubtitle ||
+              'Flagship luxury residential samples along the Noida Expressway corridor.'
+            }
             category="featured"
           />
 
           <PropertyCarouselRow
-            title="Pre Launch Properties"
-            subtitle="Early priority sample releases for cohesive buyer cohorts."
+            title={siteContent.preLaunchSectionTitle || 'Pre Launch Properties'}
+            subtitle={
+              siteContent.preLaunchSectionSubtitle ||
+              'Early priority sample releases for cohesive buyer cohorts.'
+            }
             category="pre-launch"
           />
 
@@ -678,24 +823,40 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* SMART BUDGET RECOMMENDATIONS */}
+      <SmartRecommendationsSection />
+
       {/* SECTION 7: MASTER PLAN COMPARISON + ZERO RISK ₹1,000 BANNER */}
       <MasterPlanComparisonSection />
 
       <section className="py-8 bg-[#F8F7FF] border-b border-[#EAE8F2]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="glass-card rounded-2xl border border-[#E6DFFF] p-6 sm:p-8 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="glass-card rounded-2xl border border-[#E6DFFF] p-6 sm:p-8 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between relative">
+            {adminToken && editorQuickEdit && (
+              <button
+                type="button"
+                onClick={() => openEditorSectionDrawer('about')}
+                className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#21165C] px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
+              >
+                <Edit3 className="h-3 w-3 text-[#C4B5FD]" />
+                <span>Edit Banner</span>
+              </button>
+            )}
             <div className="space-y-2.5">
               <div className="flex items-center gap-2 text-[#21165C]">
                 <CheckCircle2 className="h-5 w-5 text-[#7048E8]" />
                 <h3 className="font-display text-xl font-bold">
-                  Zero Risk. 100% Value.
+                  {siteContent.zeroRiskTitle || 'Zero Risk. 100% Value.'}
                 </h3>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs text-[#666579]">
-                <span>• Lifetime Access — use whenever you are ready to buy</span>
-                <span>• New project master plan audits &amp; groups added regularly</span>
-                <span>• Transparent brokerage terms — no hidden surprises</span>
-                <span>• Verified ₹1,000 INR one-time Premium Membership</span>
+                {(siteContent.zeroRiskBulletsText ||
+                  'Lifetime Access — use whenever you are ready to buy\nNew project master plan audits & groups added regularly\nTransparent brokerage terms — no hidden surprises\nVerified ₹1,100 INR one-time Premium Membership')
+                  .split('\n')
+                  .filter(Boolean)
+                  .map((bullet, i) => (
+                    <span key={i}>• {bullet}</span>
+                  ))}
               </div>
             </div>
 
@@ -733,21 +894,20 @@ export function HomePage() {
             Reference developer emblems from our brief — verified active developer partnerships confirmed per project.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-6 sm:gap-8">
-            {DEVELOPER_PARTNERS.map((dev) => (
+          <div className="mt-10 grid grid-cols-2 min-[440px]:grid-cols-3 sm:flex sm:flex-wrap items-center justify-items-center sm:justify-center gap-4 sm:gap-7">
+            {liveDevelopers.map((dev) => (
               <Link
                 key={dev.id}
                 to={`/properties?developer=${encodeURIComponent(dev.shortCode)}`}
-                className="group flex flex-col items-center gap-2.5"
+                className="group flex flex-col items-center gap-2"
               >
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#E6DFFF] bg-gradient-to-br from-[#21165C] to-[#35208F] text-white shadow-md transition-transform group-hover:scale-105 group-hover:border-[#7048E8]">
-                  <span className="font-display text-base font-bold tracking-wide text-[#E6DFFF] group-hover:text-white">
-                    {dev.shortCode}
-                  </span>
-                </div>
-                <span className="text-xs font-semibold text-[#21165C] group-hover:text-[#7048E8]">
-                  {dev.shortCode}
-                </span>
+                <DeveloperLogo
+                  developerId={dev.id}
+                  developerName={dev.name}
+                  shortCode={dev.shortCode}
+                  logoUrl={dev.logoUrl}
+                  variant="emblem"
+                />
               </Link>
             ))}
           </div>
@@ -767,12 +927,23 @@ export function HomePage() {
       {/* SECTION 10: ABOUT PROPERTY GROUP BUYING */}
       <section className="py-12 lg:py-16 bg-[#F8F7FF]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-8">
+          <div className="text-center max-w-2xl mx-auto mb-8 relative">
+            {adminToken && editorQuickEdit && (
+              <button
+                type="button"
+                onClick={() => openEditorSectionDrawer('about')}
+                className="mb-2 inline-flex items-center gap-1 rounded-full bg-[#21165C] px-3 py-1 text-[11px] font-semibold text-white cursor-pointer"
+              >
+                <Edit3 className="h-3 w-3 text-[#C4B5FD]" />
+                <span>Edit About Section</span>
+              </button>
+            )}
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#21165C]">
-              Unlock unbeatable deals through group buying
+              {siteContent.aboutSectionHeading || 'Unlock unbeatable deals through group buying'}
             </h2>
             <p className="mt-2 text-sm text-[#666579]">
-              Save big, stay secure, and enjoy full support from start to finish.
+              {siteContent.aboutSectionSubtitle ||
+                'Save big, stay secure, and enjoy full support from start to finish.'}
             </p>
           </div>
 
@@ -780,10 +951,11 @@ export function HomePage() {
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6 space-y-5">
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                  About Property Group Buying
+                  {siteContent.aboutCardTitle || 'About Property Group Buying'}
                 </h3>
                 <p className="text-sm sm:text-base leading-relaxed text-[#E6DFFF]/90">
-                  Buying a home is expensive, but what if homebuyers could team up with their future neighbours and negotiate better deals just like big investors do? That is what we have built at Property Group Buying—a platform helping homebuyers explore collective terms through group buying.
+                  {siteContent.aboutSummary ||
+                    'Buying a home is expensive, but what if homebuyers could team up with their future neighbours and negotiate better deals just like big investors do? That is what we have built at Property Group Buying—a platform helping homebuyers explore collective terms through group buying.'}
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1">
                   <button
@@ -810,7 +982,7 @@ export function HomePage() {
               <div className="lg:col-span-6">
                 <div className="overflow-hidden rounded-2xl border border-white/20 shadow-lg">
                   <img
-                    src={SITE_CONFIG.images.luxuryLiving}
+                    src={siteContent.aboutImageUrl || SITE_CONFIG.images.luxuryLiving}
                     alt="Luxury double-height residential living room interior"
                     loading="lazy"
                     referrerPolicy="no-referrer"
@@ -831,10 +1003,10 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto">
             <p className="text-xs font-semibold tracking-wider text-[#7048E8] uppercase">
-              Case Studies · Illustrative Scenarios
+              {siteContent.caseStudiesEyebrow || 'Case Studies · Illustrative Scenarios'}
             </p>
             <h2 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-[#21165C]">
-              Real Estate Success Stories: Transforming Spaces
+              {siteContent.caseStudiesTitle || 'Real Estate Success Stories: Transforming Spaces'}
             </h2>
           </div>
 
@@ -958,8 +1130,11 @@ export function HomePage() {
               <Link to="/properties?city=Noida" className="block hover:text-[#7048E8]">
                 Group Buying in Noida
               </Link>
-              <Link to="/properties?city=Gurugram" className="block hover:text-[#7048E8]">
-                Group Buying in Gurugram
+              <Link to="/properties?city=Greater+Noida" className="block hover:text-[#7048E8]">
+                Group Buying in Greater Noida
+              </Link>
+              <Link to="/properties?city=Yamuna+Expressway" className="block hover:text-[#7048E8]">
+                Group Buying in Yamuna Expressway
               </Link>
               <Link to="/properties?city=Delhi" className="block hover:text-[#7048E8]">
                 Group Buying in Delhi

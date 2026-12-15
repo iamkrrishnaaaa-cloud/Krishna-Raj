@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { X, CheckCircle2, AlertCircle, Download } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { X, CheckCircle2, AlertCircle, Download, Crown, ShieldCheck, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { SITE_CONFIG } from '../../config/siteConfig';
 import { useAppContext } from '../../context/AppContext';
 import { SAMPLE_PROPERTIES } from '../../data/propertiesData';
 import { storageService } from '../../services/storageService';
@@ -19,7 +21,8 @@ export function GlobalModals() {
     closeGroupJoinModal,
     authModal,
     closeAuthModal,
-    signInDemo,
+    membershipPromoModal,
+    closeMembershipPromoModal,
   } = useAppContext();
 
   // Close on Escape
@@ -29,6 +32,7 @@ export function GlobalModals() {
         if (enquiryModal.isOpen) closeEnquiryModal();
         if (groupJoinModal.isOpen) closeGroupJoinModal();
         if (authModal.isOpen) closeAuthModal();
+        if (membershipPromoModal.isOpen) closeMembershipPromoModal();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -37,9 +41,11 @@ export function GlobalModals() {
     enquiryModal.isOpen,
     groupJoinModal.isOpen,
     authModal.isOpen,
+    membershipPromoModal.isOpen,
     closeEnquiryModal,
     closeGroupJoinModal,
     closeAuthModal,
+    closeMembershipPromoModal,
   ]);
 
   return (
@@ -50,14 +56,19 @@ export function GlobalModals() {
         isOpen={authModal.isOpen}
         mode={authModal.mode}
         onClose={closeAuthModal}
-        onSuccess={signInDemo}
+      />
+      <MembershipPromoModal
+        isOpen={membershipPromoModal.isOpen}
+        reason={membershipPromoModal.reason}
+        onClose={closeMembershipPromoModal}
       />
     </>
   );
 }
 
 function EnquiryModal() {
-  const { enquiryModal, closeEnquiryModal } = useAppContext();
+  const { enquiryModal, closeEnquiryModal, properties } = useAppContext();
+  const catalog = properties.length > 0 ? properties : SAMPLE_PROPERTIES;
 
   const leadSource =
     enquiryModal.type === 'site-visit'
@@ -113,9 +124,10 @@ function EnquiryModal() {
             <div className="mt-5">
               <LeadCaptureForm
                 leadSource={leadSource}
-                defaultProject={enquiryModal.projectInterest || SAMPLE_PROPERTIES[0].name}
+                defaultProject={enquiryModal.projectInterest || catalog[0]?.name || SAMPLE_PROPERTIES[0].name}
+                emailRequired={true}
                 compact={true}
-                submitLabel="Submit Advisory Request"
+                submitLabel="Submit Property Enquiry"
               />
             </div>
           </motion.div>
@@ -126,12 +138,13 @@ function EnquiryModal() {
 }
 
 function GroupJoinModal() {
-  const { groupJoinModal, closeGroupJoinModal } = useAppContext();
+  const { groupJoinModal, closeGroupJoinModal, properties } = useAppContext();
+  const catalog = properties.length > 0 ? properties : SAMPLE_PROPERTIES;
   const [fullName, setFullName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [email, setEmail] = useState('');
   const [preferredProject, setPreferredProject] = useState(
-    groupJoinModal.preferredProject || SAMPLE_PROPERTIES[0].name
+    groupJoinModal.preferredProject || catalog[0]?.name || SAMPLE_PROPERTIES[0].name
   );
   const [budget, setBudget] = useState('₹2 Cr – ₹5 Cr');
   const [preferredConfiguration, setPreferredConfiguration] = useState('3 BHK');
@@ -144,7 +157,9 @@ function GroupJoinModal() {
 
   useEffect(() => {
     if (groupJoinModal.isOpen) {
-      setPreferredProject(groupJoinModal.preferredProject || SAMPLE_PROPERTIES[0].name);
+      setPreferredProject(
+        groupJoinModal.preferredProject || catalog[0]?.name || SAMPLE_PROPERTIES[0].name
+      );
       setError('');
       setSubmitted(false);
       setSubmitting(false);
@@ -152,7 +167,7 @@ function GroupJoinModal() {
       setDownloadedProperty(null);
       setEmailStatus('idle');
     }
-  }, [groupJoinModal.isOpen, groupJoinModal.preferredProject]);
+  }, [groupJoinModal.isOpen, groupJoinModal.preferredProject, catalog]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -188,7 +203,7 @@ function GroupJoinModal() {
     const pendingProperty = groupJoinModal.pendingBrochureProperty;
     if (pendingProperty) {
       const targetProperty =
-        SAMPLE_PROPERTIES.find((p) => p.name === preferredProject) || pendingProperty;
+        catalog.find((p) => p.name === preferredProject) || pendingProperty;
 
       const filename = downloadPropertyBrochurePdf(targetProperty);
       setDownloadedProperty(targetProperty);
@@ -239,7 +254,7 @@ function GroupJoinModal() {
     <AnimatePresence>
       {groupJoinModal.isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="group-join-modal-title"
@@ -255,7 +270,7 @@ function GroupJoinModal() {
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="relative z-10 w-full max-w-lg rounded-2xl border border-[#EAE8F2] bg-white p-6 sm:p-8 shadow-[0_28px_60px_-14px_rgba(33,22,92,0.32)] max-h-[92vh] overflow-y-auto"
+            className="glass-surface relative z-10 w-full max-w-lg p-5 sm:p-8 shadow-[0_28px_60px_-14px_rgba(33,22,92,0.32)] max-h-[92vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -409,7 +424,7 @@ function GroupJoinModal() {
                     onChange={(e) => setPreferredProject(e.target.value)}
                     className="w-full rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2.5 text-sm text-[#17162B] focus:border-[#7048E8] focus:outline-none"
                   >
-                    {SAMPLE_PROPERTIES.map((prop) => (
+                    {catalog.map((prop) => (
                       <option key={prop.id} value={prop.name}>
                         {prop.name} — {prop.location}
                       </option>
@@ -483,46 +498,104 @@ function AuthModal({
   isOpen,
   mode,
   onClose,
-  onSuccess,
 }: {
   isOpen: boolean;
-  mode: 'signin' | 'get-started';
+  mode: 'signin' | 'signup' | 'get-started';
   onClose: () => void;
-  onSuccess: (user: { name: string; email: string; city: string }) => void;
 }) {
-  const [name, setName] = useState('');
+  const { signInWithPassword, signUpWithPassword, signInWithGoogle } = useAppContext();
+  const normalizedMode: 'signin' | 'signup' = mode === 'signin' ? 'signin' : 'signup';
+  const [activeTab, setActiveTab] = useState<'signin' | 'signup'>(normalizedMode);
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [city, setCity] = useState('Noida');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (isOpen) setError('');
-  }, [isOpen]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    if (mode === 'get-started' && name.trim().length < 2) {
-      setError('Please enter your name.');
-      return;
+    if (isOpen) {
+      setActiveTab(mode === 'signin' ? 'signin' : 'signup');
+      setError('');
+      setSubmitting(false);
+      setConfirmPassword('');
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  }, [isOpen, mode]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setError('');
+
+    const trimmedEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setError('Please enter a valid email address.');
       return;
     }
-    onSuccess({
-      name: name.trim() || email.split('@')[0],
-      email: email.trim(),
-      city,
-    });
-    onClose();
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
+    if (activeTab === 'signup') {
+      if (fullName.trim().length < 2) {
+        setError('Please enter your full name.');
+        return;
+      }
+      if (!/^[+\d\s()-]{8,16}$/.test(phone.trim())) {
+        setError('Please enter a valid 10-digit mobile number.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('Passwords do not match.');
+        return;
+      }
+    }
+
+    setSubmitting(true);
+    try {
+      if (activeTab === 'signin') {
+        await signInWithPassword(trimmedEmail, password);
+      } else {
+        await signUpWithPassword({
+          fullName: fullName.trim(),
+          email: trimmedEmail,
+          phone: phone.trim(),
+          city,
+          password,
+        });
+      }
+      setPassword('');
+      setConfirmPassword('');
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Authentication failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (submitting) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      await signInWithGoogle();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google sign-in failed or was cancelled.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="auth-modal-title"
@@ -538,18 +611,18 @@ function AuthModal({
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            className="relative z-10 w-full max-w-md rounded-2xl border border-[#EAE8F2] bg-white p-6 sm:p-8 shadow-[0_28px_60px_-14px_rgba(33,22,92,0.32)]"
+            className="glass-surface relative z-10 w-full max-w-md p-5 sm:p-8 shadow-[0_28px_60px_-14px_rgba(33,22,92,0.32)] max-h-[92vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#7048E8]">
-                  Demo Member Access
+                  Priority Access · Collective Deals
                 </p>
                 <h2
                   id="auth-modal-title"
                   className="mt-1 font-display text-2xl font-bold text-[#21165C]"
                 >
-                  {mode === 'signin' ? 'Sign In to Your Profile' : 'Get Started with Group Buying'}
+                  {activeTab === 'signin' ? 'Login to Your Account' : 'Create New Account'}
                 </h2>
               </div>
               <button
@@ -562,7 +635,72 @@ function AuthModal({
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
+            {/* Separate Customer Login / Create New Account Switch */}
+            <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-xl bg-[#F0EDFF] p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('signin');
+                  setError('');
+                }}
+                className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'signin'
+                    ? 'bg-white text-[#21165C] shadow-xs'
+                    : 'text-[#666579] hover:text-[#35208F]'
+                }`}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('signup');
+                  setError('');
+                }}
+                className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'signup'
+                    ? 'bg-white text-[#21165C] shadow-xs'
+                    : 'text-[#666579] hover:text-[#35208F]'
+                }`}
+              >
+                Create New Account
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleGoogleSignIn()}
+              disabled={submitting}
+              className="mt-4 flex w-full min-h-[44px] items-center justify-center gap-2.5 rounded-xl border border-[#EAE8F2] bg-white px-4 py-2.5 text-sm font-semibold text-[#17162B] hover:bg-[#F7F5FF] cursor-pointer disabled:opacity-60"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                />
+              </svg>
+              <span>{activeTab === 'signin' ? 'Sign In with Google' : 'Sign Up with Google'}</span>
+            </button>
+
+            <div className="my-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-[#85839A]">
+              <div className="h-px flex-1 bg-[#EAE8F2]" />
+              <span>{activeTab === 'signin' ? 'or sign in with email' : 'or sign up with email'}</span>
+              <div className="h-px flex-1 bg-[#EAE8F2]" />
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
               {error && (
                 <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
                   <AlertCircle className="h-4 w-4 shrink-0" />
@@ -570,17 +708,18 @@ function AuthModal({
                 </div>
               )}
 
-              {mode === 'get-started' && (
+              {activeTab === 'signup' && (
                 <div>
                   <label className="block text-xs font-semibold text-[#17162B] mb-1">
                     Full Name *
                   </label>
                   <input
                     type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your name"
-                    className="w-full rounded-xl border border-[#EAE8F2] px-3.5 py-2.5 text-sm text-[#17162B] placeholder:text-[#85839A] focus:border-[#7048E8] focus:outline-none"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="w-full min-h-[42px] rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-sm text-[#17162B] placeholder:text-[#85839A] focus:border-[#7048E8] focus:outline-none"
                   />
                 </div>
               )}
@@ -595,37 +734,286 @@ function AuthModal({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="buyer@example.com"
-                  className="w-full rounded-xl border border-[#EAE8F2] px-3.5 py-2.5 text-sm text-[#17162B] placeholder:text-[#85839A] focus:border-[#7048E8] focus:outline-none"
+                  className="w-full min-h-[42px] rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-sm text-[#17162B] placeholder:text-[#85839A] focus:border-[#7048E8] focus:outline-none"
                 />
               </div>
 
+              {activeTab === 'signup' && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#17162B] mb-1">
+                      Mobile Number *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98XXXXXXXX"
+                      className="w-full min-h-[42px] rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-sm text-[#17162B] focus:border-[#7048E8] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#17162B] mb-1">
+                      Preferred City
+                    </label>
+                    <select
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      className="w-full min-h-[42px] rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-sm text-[#17162B] focus:border-[#7048E8] focus:outline-none"
+                    >
+                      <option value="Noida">Noida</option>
+                      <option value="Greater Noida">Greater Noida</option>
+                      <option value="Yamuna Expressway">Yamuna Expressway</option>
+                      <option value="Delhi">Delhi</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-semibold text-[#17162B] mb-1">
-                  Preferred City
+                  Password *
                 </label>
-                <select
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded-xl border border-[#EAE8F2] px-3.5 py-2.5 text-sm text-[#17162B] focus:border-[#7048E8] focus:outline-none"
-                >
-                  <option value="Noida">Noida</option>
-                  <option value="Gurugram">Gurugram</option>
-                  <option value="Delhi">Delhi</option>
-                  <option value="Yamuna Expressway">Yamuna Expressway</option>
-                </select>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  className="w-full min-h-[42px] rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-sm text-[#17162B] placeholder:text-[#85839A] focus:border-[#7048E8] focus:outline-none"
+                />
               </div>
 
-              <p className="text-[11px] text-[#85839A]">
-                Local demonstration session only. Production authentication requires connecting an identity provider.
-              </p>
+              {activeTab === 'signup' && (
+                <div>
+                  <label className="block text-xs font-semibold text-[#17162B] mb-1">
+                    Confirm Password *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter your password"
+                    className="w-full min-h-[42px] rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2 text-sm text-[#17162B] placeholder:text-[#85839A] focus:border-[#7048E8] focus:outline-none"
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-purple-gradient py-2.5 text-sm font-semibold text-white hover:opacity-95 shadow-sm cursor-pointer"
+                disabled={submitting}
+                className="w-full min-h-[44px] rounded-xl bg-purple-gradient py-2.5 text-sm font-semibold text-white hover:opacity-95 shadow-sm disabled:opacity-60 cursor-pointer"
               >
-                {mode === 'signin' ? 'Continue (Demo Session)' : 'Create Demo Profile'}
+                {submitting
+                  ? 'Please wait...'
+                  : activeTab === 'signin'
+                    ? 'Sign In'
+                    : 'Sign Up & Create Account'}
               </button>
+
+              <p className="text-center text-xs text-[#666579]">
+                {activeTab === 'signin' ? (
+                  <>
+                    New to Property Group Buying?{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('signup');
+                        setError('');
+                      }}
+                      className="font-semibold text-[#35208F] hover:underline cursor-pointer"
+                    >
+                      Create an Account
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('signin');
+                        setError('');
+                      }}
+                      className="font-semibold text-[#35208F] hover:underline cursor-pointer"
+                    >
+                      Sign In
+                    </button>
+                  </>
+                )}
+              </p>
+
+              <div className="pt-2 border-t border-[#EAE8F2] flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
+                <Link
+                  to="/employee/login"
+                  onClick={onClose}
+                  className="text-xs font-medium text-[#666579] hover:text-[#35208F] underline underline-offset-4"
+                >
+                  Employee OTP Login →
+                </Link>
+              </div>
             </form>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function MembershipPromoModal({
+  isOpen,
+  reason,
+  onClose,
+}: {
+  isOpen: boolean;
+  reason: 'welcome-5s' | 'post-auth';
+  onClose: () => void;
+}) {
+  const navigate = useNavigate();
+  const { membershipPlans, currentUser } = useAppContext();
+
+  const defaultPlan =
+    membershipPlans.find((p) => p.isDefault && p.isActive) ||
+    membershipPlans.find((p) => p.isActive) ||
+    membershipPlans[0];
+
+  const feeAmount = defaultPlan?.priceInr ?? SITE_CONFIG.membership.feeAmountInr;
+  const formattedFee = `₹${feeAmount.toLocaleString('en-IN')}`;
+  const benefits =
+    defaultPlan?.features && defaultPlan.features.length > 0
+      ? defaultPlan.features.slice(0, 4)
+      : [
+          'Priority matching into active 3–7 buyer project groups',
+          'Sanctioned master plan & setback audit briefing before booking',
+          'Dedicated relationship manager coordination for site visits',
+          'Transparent written breakdown of group terms & brokerage pass-back',
+        ];
+
+  const isPostAuth = reason === 'post-auth';
+  const greetingName = currentUser?.fullName?.split(' ')[0];
+
+  const handleJoinNow = () => {
+    onClose();
+    navigate('/membership#payment-gateway');
+  };
+
+  const handleViewBenefits = () => {
+    onClose();
+    navigate('/membership#benefits');
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="membership-promo-modal-title"
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-[#21165C]/50 backdrop-blur-xs"
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-[#EAE8F2] bg-white shadow-[0_32px_70px_-16px_rgba(33,22,92,0.42)] max-h-[92vh] overflow-y-auto"
+          >
+            {/* Luxury Purple Header Band */}
+            <div className="relative bg-gradient-to-br from-[#21165C] via-[#35208F] to-[#7048E8] px-6 py-6 text-white">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close membership popup"
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white/85 hover:bg-white/20 hover:text-white cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#F0EDFF]">
+                <Crown className="h-3.5 w-3.5 text-[#E6DFFF]" />
+                <span>
+                  {isPostAuth
+                    ? 'Premium Group Joining Membership'
+                    : 'Premium Buyer Circle'}
+                </span>
+              </div>
+
+              <h2
+                id="membership-promo-modal-title"
+                className="mt-3 pr-8 font-display text-2xl sm:text-[26px] font-bold leading-snug text-white"
+              >
+                {isPostAuth
+                  ? `${greetingName ? `Welcome, ${greetingName}! ` : ''}Unlock Premium Group Joining Membership`
+                  : 'Unlock 5–10% Extra Group Discount on Luxury Homes'}
+              </h2>
+              <p className="mt-1.5 text-xs sm:text-sm text-[#E6DFFF]/90 leading-relaxed">
+                {`Team up with 3–7 verified homebuyers across Noida, Greater Noida, Yamuna Expressway & Delhi. One-time ${formattedFee} payment for instant Premium Membership activation.`}
+              </p>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {/* Price Highlight Card */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7048E8]/20 bg-[#F7F5FF] px-4 py-3.5">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7048E8]">
+                    {defaultPlan?.name || 'Premium Group Joining Membership'}
+                  </p>
+                  <p className="text-xs text-[#666579]">
+                    {defaultPlan?.durationLabel || 'One-Time Payment'}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="font-display text-2xl font-bold text-[#21165C]">
+                    {formattedFee}
+                  </span>
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#7048E8]">
+                    One-Time Payment
+                  </span>
+                </div>
+              </div>
+
+              {/* Benefits */}
+              <ul className="space-y-2.5">
+                {benefits.map((feat) => (
+                  <li key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#17162B]">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7048E8]" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex items-center gap-2 rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3.5 py-2.5 text-[11px] text-[#666579]">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#35208F]" />
+                <span>Secure online payment gateway — instant membership activation after payment.</span>
+              </div>
+
+              {/* Actions: Join Now & View Membership Benefits */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={handleJoinNow}
+                  className="flex flex-1 min-h-[46px] items-center justify-center gap-2 rounded-xl bg-purple-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+                >
+                  <span>Join Now — {formattedFee}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleViewBenefits}
+                  className="min-h-[46px] rounded-xl border border-[#35208F]/25 bg-[#F7F5FF] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#35208F] hover:bg-[#EFEAFF] cursor-pointer"
+                >
+                  View Membership Benefits
+                </button>
+              </div>
+            </div>
           </motion.div>
         </div>
       )}

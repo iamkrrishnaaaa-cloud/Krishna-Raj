@@ -2,12 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, RotateCcw, SlidersHorizontal, MapPin } from 'lucide-react';
 import { SAMPLE_PROPERTIES } from '../../data/propertiesData';
+import { useAppContext } from '../../context/AppContext';
+import type { Property } from '../../types';
 
 export interface SearchFilterValues {
   city: string;
   location: string;
   developer: string;
   project: string;
+  segment: string;
   propertyType: string;
   budget: string;
   inventory: string;
@@ -18,6 +21,7 @@ export const EMPTY_FILTERS: SearchFilterValues = {
   location: '',
   developer: '',
   project: '',
+  segment: '',
   propertyType: '',
   budget: '',
   inventory: '',
@@ -29,9 +33,13 @@ interface PropertySearchBarProps {
   navigateOnSubmit?: boolean;
 }
 
-export function filterProperties(filters: SearchFilterValues) {
-  return SAMPLE_PROPERTIES.filter((p) => {
+export function filterProperties(
+  filters: SearchFilterValues,
+  sourceList: Property[] = SAMPLE_PROPERTIES
+) {
+  return sourceList.filter((p) => {
     if (filters.city && p.city !== filters.city) return false;
+    if (filters.segment && (p.segment || 'Residential') !== filters.segment) return false;
     if (
       filters.location &&
       !p.location.toLowerCase().includes(filters.location.toLowerCase())
@@ -61,6 +69,14 @@ export function filterProperties(filters: SearchFilterValues) {
       }
     }
     if (filters.budget) {
+      if (filters.budget === 'under-2' && p.startingPriceCr >= 2) return false;
+      if (filters.budget === '2-to-5' && (p.startingPriceCr < 2 || p.startingPriceCr > 5)) {
+        return false;
+      }
+      if (filters.budget === '5-to-10' && (p.startingPriceCr <= 5 || p.startingPriceCr > 10)) {
+        return false;
+      }
+      if (filters.budget === 'above-10' && p.startingPriceCr <= 10) return false;
       if (filters.budget === 'under-3' && p.startingPriceCr >= 3) return false;
       if (filters.budget === '3-to-7' && (p.startingPriceCr < 3 || p.startingPriceCr > 7)) {
         return false;
@@ -81,21 +97,30 @@ export function PropertySearchBar({
   onFilterChange,
   navigateOnSubmit = true,
 }: PropertySearchBarProps) {
+  const { properties } = useAppContext();
+  const catalog = properties.length > 0 ? properties : SAMPLE_PROPERTIES;
+
   const [filters, setFilters] = useState<SearchFilterValues>(initialFilters);
   const [showMoreFilters, setShowMoreFilters] = useState(!navigateOnSubmit);
   const navigate = useNavigate();
 
-  const cities = useMemo(() => Array.from(new Set(SAMPLE_PROPERTIES.map((p) => p.city))), []);
+  const cities = useMemo(() => {
+    const primary = ['Noida', 'Greater Noida', 'Yamuna Expressway', 'Delhi'] as const;
+    const fromCatalog = catalog
+      .map((p) => p.city)
+      .filter((c): c is (typeof primary)[number] => (primary as readonly string[]).includes(c));
+    return Array.from(new Set([...primary, ...fromCatalog]));
+  }, [catalog]);
   const locations = useMemo(
-    () => Array.from(new Set(SAMPLE_PROPERTIES.map((p) => p.location))),
-    []
+    () => Array.from(new Set(catalog.map((p) => p.location))),
+    [catalog]
   );
   const developers = useMemo(
-    () => Array.from(new Set(SAMPLE_PROPERTIES.map((p) => p.developerName))),
-    []
+    () => Array.from(new Set(catalog.map((p) => p.developerName))),
+    [catalog]
   );
 
-  const matchedCount = useMemo(() => filterProperties(filters).length, [filters]);
+  const matchedCount = useMemo(() => filterProperties(filters, catalog).length, [filters, catalog]);
 
   const updateField = (key: keyof SearchFilterValues, value: string) => {
     const next = { ...filters, [key]: value };
@@ -182,19 +207,23 @@ export function PropertySearchBar({
               className="w-full bg-transparent text-sm font-medium text-[#17162B] focus:outline-none cursor-pointer"
             >
               <option value="">All Budgets</option>
-              <option value="under-3">Under ₹3 Cr</option>
-              <option value="3-to-7">₹3 Cr – ₹7 Cr</option>
-              <option value="above-7">Above ₹7 Cr</option>
+              <option value="under-2">Under ₹2 Cr</option>
+              <option value="2-to-5">₹2 Cr – ₹5 Cr</option>
+              <option value="5-to-10">₹5 Cr – ₹10 Cr</option>
+              <option value="above-10">₹10 Cr+</option>
+              {filters.budget === 'under-3' && <option value="under-3">Under ₹3 Cr</option>}
+              {filters.budget === '3-to-7' && <option value="3-to-7">₹3 Cr – ₹7 Cr</option>}
+              {filters.budget === 'above-7' && <option value="above-7">Above ₹7 Cr</option>}
             </select>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowMoreFilters((s) => !s)}
               aria-expanded={showMoreFilters}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3.5 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#F0EDFF] cursor-pointer"
+              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3.5 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#F0EDFF] cursor-pointer"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Filters</span>
@@ -202,7 +231,7 @@ export function PropertySearchBar({
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-purple-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 cursor-pointer whitespace-nowrap"
+              className="flex-1 sm:flex-none inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-purple-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 cursor-pointer whitespace-nowrap"
             >
               <Search className="h-4 w-4" />
               <span>Search ({matchedCount})</span>
@@ -212,7 +241,24 @@ export function PropertySearchBar({
 
         {/* Expandable Advanced Filters */}
         {showMoreFilters && (
-          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#EAE8F2] pt-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#EAE8F2] pt-4 sm:grid-cols-2 lg:grid-cols-6">
+            <div>
+              <label htmlFor="search-segment" className="block text-[11px] font-semibold text-[#666579] mb-1">
+                Segment
+              </label>
+              <select
+                id="search-segment"
+                value={filters.segment}
+                onChange={(e) => updateField('segment', e.target.value)}
+                className="w-full rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3 py-2 text-xs text-[#17162B] focus:border-[#7048E8] focus:outline-none"
+              >
+                <option value="">All Segments</option>
+                <option value="Residential">Residential</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Industrial">Industrial</option>
+              </select>
+            </div>
+
             <div>
               <label htmlFor="search-location" className="block text-[11px] font-semibold text-[#666579] mb-1">
                 Location / Sector
@@ -267,6 +313,8 @@ export function PropertySearchBar({
                 <option value="5 BHK">5 BHK</option>
                 <option value="Duplex">Duplex</option>
                 <option value="Penthouse">Penthouse</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Industrial">Industrial</option>
               </select>
             </div>
 

@@ -123,18 +123,18 @@ export function RealPeopleGallerySection() {
                   <ChevronRight className="h-5 w-5" />
                 </button>
               </div>
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <div className="flex items-center justify-between text-xs text-[#666579]">
                   <span>{openItem.slotLabel} · {openItem.city}</span>
                   <span>
                     {(lightboxIdx ?? 0) + 1} / {REAL_PEOPLE_GALLERY.length}
                   </span>
                 </div>
-                <h3 className="mt-1 font-display text-2xl font-bold text-[#21165C]">
+                <h3 className="mt-1 font-display text-xl sm:text-2xl font-bold text-[#21165C]">
                   {openItem.projectReference}
                 </h3>
-                <p className="mt-2 text-sm text-[#17162B]">{openItem.illustrativeSaving}</p>
-                <p className="mt-2 text-xs text-[#85839A]">{openItem.consentNote}</p>
+                <p className="mt-2 text-xs sm:text-sm text-[#17162B]">{openItem.illustrativeSaving}</p>
+                <p className="mt-2 text-[11px] sm:text-xs text-[#85839A]">{openItem.consentNote}</p>
               </div>
             </motion.div>
           </div>
@@ -278,17 +278,17 @@ export function VideoToursSection() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" />
 
-                <div className="absolute left-5 top-5 rounded-md bg-[#21165C]/80 px-3 py-1 text-[11px] text-[#E6DFFF] backdrop-blur-xs">
+                <div className="absolute left-3 top-3 sm:left-5 sm:top-5 rounded-md bg-[#21165C]/80 px-2.5 py-1 text-[10px] sm:text-[11px] text-[#E6DFFF] backdrop-blur-xs">
                   {activeVideo.disclaimer}
                 </div>
 
                 {/* Live Highlight Captions */}
-                <div className="absolute inset-x-5 bottom-16">
-                  <div className="max-w-xl rounded-xl bg-[#21165C]/80 p-4 backdrop-blur-xs border border-white/15">
-                    <div className="text-xs font-semibold text-[#C4B5FD]">
+                <div className="hidden min-[420px]:block absolute inset-x-3 sm:inset-x-5 bottom-14 sm:bottom-16">
+                  <div className="max-w-xl rounded-xl bg-[#21165C]/80 p-3 sm:p-4 backdrop-blur-xs border border-white/15">
+                    <div className="text-[11px] sm:text-xs font-semibold text-[#C4B5FD]">
                       Walkthrough Chapter {Math.min(3, Math.floor(progress / 34) + 1)} of 3
                     </div>
-                    <p className="mt-1 text-sm text-white">
+                    <p className="mt-1 text-xs sm:text-sm text-white">
                       {activeVideo.highlights[Math.min(2, Math.floor(progress / 34))]}
                     </p>
                   </div>

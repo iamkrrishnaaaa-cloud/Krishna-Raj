@@ -94,13 +94,13 @@ export function HowItWorksTimeline({ showExplainerAndBanner = true }: { showExpl
 
                   {/* Full-Capsule Royal Purple Pill Card */}
                   <div
-                    className={`relative z-10 flex w-[88%] sm:w-[85%] items-center justify-between gap-3 sm:gap-5 rounded-full border border-[#7048E8]/35 bg-gradient-to-br from-[#21165C] via-[#35208F] to-[#4F32C8] p-3 sm:p-4 text-white shadow-[0_14px_32px_-12px_rgba(53,32,143,0.45)] ${
-                      isOddNodeRight ? 'flex-row pl-5 sm:pl-8' : 'flex-row-reverse pr-5 sm:pr-8'
+                    className={`relative z-10 flex w-[88%] sm:w-[85%] items-center justify-between gap-2.5 min-[420px]:gap-3 sm:gap-5 rounded-3xl min-[480px]:rounded-full border border-[#7048E8]/35 bg-gradient-to-br from-[#21165C] via-[#35208F] to-[#4F32C8] p-3 sm:p-4 text-white shadow-[0_14px_32px_-12px_rgba(53,32,143,0.45)] ${
+                      isOddNodeRight ? 'flex-row pl-4 min-[480px]:pl-6 sm:pl-8' : 'flex-row-reverse pr-4 min-[480px]:pr-6 sm:pr-8'
                     }`}
                   >
                     {/* Copy Side */}
-                    <div className="min-w-0 flex-1 py-1">
-                      <h3 className="font-display text-sm sm:text-lg font-bold leading-snug text-white">
+                    <div className="min-w-0 flex-1 py-0.5 sm:py-1">
+                      <h3 className="font-display text-[13.5px] min-[380px]:text-sm sm:text-lg font-bold leading-snug text-white">
                         {step.title}
                       </h3>
                       <p className="mt-1 text-[11px] sm:text-xs leading-relaxed text-[#E6DFFF]/90">
@@ -109,11 +109,11 @@ export function HowItWorksTimeline({ showExplainerAndBanner = true }: { showExpl
                     </div>
 
                     {/* Crisp White Circular STEP Badge */}
-                    <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 flex-col items-center justify-center rounded-full bg-white text-[#21165C] shadow-md ring-2 ring-[#E6DFFF]">
-                      <span className="text-[9px] sm:text-[10px] font-bold tracking-wider text-[#7048E8] uppercase leading-none">
+                    <div className="flex h-13 w-13 min-[420px]:h-16 min-[420px]:w-16 sm:h-20 sm:w-20 shrink-0 flex-col items-center justify-center rounded-full bg-white text-[#21165C] shadow-md ring-2 ring-[#E6DFFF]">
+                      <span className="text-[8.5px] min-[420px]:text-[9px] sm:text-[10px] font-bold tracking-wider text-[#7048E8] uppercase leading-none">
                         STEP
                       </span>
-                      <span className="mt-0.5 font-mono text-xl sm:text-2xl font-extrabold text-[#21165C] tabular-nums leading-none">
+                      <span className="mt-0.5 font-mono text-base min-[420px]:text-xl sm:text-2xl font-extrabold text-[#21165C] tabular-nums leading-none">
                         {step.number}
                       </span>
                     </div>

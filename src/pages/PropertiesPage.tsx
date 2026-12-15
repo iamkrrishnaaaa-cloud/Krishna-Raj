@@ -8,13 +8,16 @@ import {
   type SearchFilterValues,
 } from '../components/home/PropertySearchBar';
 import { PropertyCard } from '../components/common/PropertyCard';
+import { SmartRecommendationsSection } from '../components/common/SmartRecommendationsSection';
 import { useAppContext } from '../context/AppContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+const SEGMENT_TABS = ['', 'Residential', 'Commercial', 'Industrial'] as const;
 
 export function PropertiesPage() {
   useDocumentTitle(
     'Properties – Group Buying Residential Catalog',
-    'Browse Ready to Move, Featured, and Pre-Launch sample residential listings eligible for 3–7 buyer collective negotiation.',
+    'Browse Ready to Move, Featured, and Pre-Launch sample residential, commercial, and industrial listings eligible for 3–7 buyer collective negotiation.',
     {
       breadcrumbs: [
         { name: 'Home', path: '/' },
@@ -24,13 +27,15 @@ export function PropertiesPage() {
   );
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const { favorites } = useAppContext();
+  const { favorites, properties, siteContent } = useAppContext();
+  const banner = siteContent.pageBanners?.properties;
 
   const initialFromUrl: SearchFilterValues = {
     city: searchParams.get('city') || '',
     location: searchParams.get('location') || '',
     developer: searchParams.get('developer') || '',
     project: searchParams.get('project') || '',
+    segment: searchParams.get('segment') || '',
     propertyType: searchParams.get('propertyType') || '',
     budget: searchParams.get('budget') || '',
     inventory: searchParams.get('inventory') || '',
@@ -47,6 +52,7 @@ export function PropertiesPage() {
       location: searchParams.get('location') || '',
       developer: searchParams.get('developer') || '',
       project: searchParams.get('project') || '',
+      segment: searchParams.get('segment') || '',
       propertyType: searchParams.get('propertyType') || '',
       budget: searchParams.get('budget') || '',
       inventory: searchParams.get('inventory') || '',
@@ -64,7 +70,7 @@ export function PropertiesPage() {
   };
 
   const filtered = useMemo(() => {
-    let list = filterProperties(filters);
+    let list = filterProperties(filters, properties);
     if (onlyFavorites) {
       list = list.filter((p) => favorites.includes(p.id));
     }
@@ -74,7 +80,7 @@ export function PropertiesPage() {
       list = [...list].sort((a, b) => b.startingPriceCr - a.startingPriceCr);
     }
     return list;
-  }, [filters, onlyFavorites, favorites, sortBy]);
+  }, [filters, properties, onlyFavorites, favorites, sortBy]);
 
   const displayed = filtered.slice(0, visibleCount);
 
@@ -83,13 +89,14 @@ export function PropertiesPage() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
           <p className="text-xs font-semibold tracking-wider text-[#7048E8] uppercase">
-            Sample Residential Catalog · Demo Listings
+            {banner?.eyebrow || 'Residential, Commercial & Industrial Catalog'}
           </p>
           <h1 className="mt-2 font-display text-3xl sm:text-5xl font-bold text-[#21165C]">
-            Explore Group-Buying Properties
+            {banner?.title || 'Explore Group-Buying Properties'}
           </h1>
           <p className="mt-3 text-base text-[#666579]">
-            Filter sample residential projects across Noida, Gurugram, Delhi, and Yamuna Expressway. Figures and inventory availability are illustrative demonstration records.
+            {banner?.subtitle ||
+              'Filter curated residential, commercial, and industrial projects across Noida, Greater Noida, Yamuna Expressway, and Delhi.'}
           </p>
         </div>
 
@@ -101,12 +108,33 @@ export function PropertiesPage() {
           />
         </div>
 
+        {/* Segment Pills */}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {SEGMENT_TABS.map((seg) => {
+            const active = filters.segment === seg;
+            return (
+              <button
+                key={seg || 'all'}
+                type="button"
+                onClick={() => handleFilterChange({ ...filters, segment: seg })}
+                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-purple-gradient text-white shadow-xs'
+                    : 'border border-[#EAE8F2] bg-white text-[#35208F] hover:bg-[#F0EDFF]'
+                }`}
+              >
+                {seg ? `${seg} Properties` : 'All Property Types'}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Results Toolbar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#EAE8F2] pb-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-[#EAE8F2] pb-4">
           <div className="flex items-center gap-3 text-sm text-[#17162B]">
             <SlidersHorizontal className="h-4 w-4 text-[#7048E8]" />
             <span className="font-semibold tabular-nums">
-              Showing {displayed.length} of {filtered.length} sample properties
+              Showing {displayed.length} of {filtered.length} properties
             </span>
           </div>
 
@@ -141,10 +169,10 @@ export function PropertiesPage() {
         {filtered.length === 0 ? (
           <div className="mt-12 rounded-2xl border border-[#EAE8F2] bg-white p-12 text-center shadow-xs">
             <h2 className="font-display text-2xl font-bold text-[#21165C]">
-              No Matching Sample Properties Found
+              No Matching Properties Found
             </h2>
             <p className="mt-2 text-sm text-[#666579] max-w-md mx-auto">
-              Try clearing one or more filters or switching off the Shortlisted view to browse all available sample residences.
+              Try clearing one or more filters or switching off the Shortlisted view to browse all available projects.
             </p>
             <button
               type="button"
@@ -178,6 +206,10 @@ export function PropertiesPage() {
             )}
           </>
         )}
+      </div>
+
+      <div className="mt-14">
+        <SmartRecommendationsSection />
       </div>
     </main>
   );

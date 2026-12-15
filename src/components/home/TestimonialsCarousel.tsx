@@ -1,14 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star, Plus, MapPin } from 'lucide-react';
-import { DEFAULT_TESTIMONIALS } from '../../data/platformData';
+import { useAppContext } from '../../context/AppContext';
 import { storageService } from '../../services/storageService';
 import type { TestimonialItem } from '../../types';
 
 export function TestimonialsCarousel({ showSubmitOption = false }: { showSubmitOption?: boolean }) {
-  const [userReviews, setUserReviews] = useState<TestimonialItem[]>(() =>
+  const { testimonials, refreshTestimonials } = useAppContext();
+  const [localReviews, setLocalReviews] = useState<TestimonialItem[]>(() =>
     storageService.getUserTestimonials()
   );
-  const allItems = [...userReviews, ...DEFAULT_TESTIMONIALS];
+
+  const allItems = [
+    ...localReviews.filter((loc) => !testimonials.some((t) => t.id === loc.id)),
+    ...testimonials,
+  ];
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -20,6 +25,7 @@ export function TestimonialsCarousel({ showSubmitOption = false }: { showSubmitO
   const [city, setCity] = useState('Noida');
   const [reviewText, setReviewText] = useState('');
   const [rating, setRating] = useState(5);
+  const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
@@ -39,6 +45,12 @@ export function TestimonialsCarousel({ showSubmitOption = false }: { showSubmitO
     return () => window.clearInterval(timer);
   }, [paused, reducedMotion, allItems.length]);
 
+  useEffect(() => {
+    if (activeIndex >= allItems.length && allItems.length > 0) {
+      setActiveIndex(0);
+    }
+  }, [activeIndex, allItems.length]);
+
   const prev = () => setActiveIndex((i) => (i - 1 + allItems.length) % allItems.length);
   const next = () => setActiveIndex((i) => (i + 1) % allItems.length);
 
@@ -53,26 +65,62 @@ export function TestimonialsCarousel({ showSubmitOption = false }: { showSubmitO
     setTouchStartX(null);
   };
 
-  const handleAddReview = (e: React.FormEvent) => {
+  const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setFormError('');
     if (name.trim().length < 2 || project.trim().length < 2 || reviewText.trim().length < 12) {
       setFormError('Please provide your name, project name, and a brief review (min 12 chars).');
       return;
     }
-    const saved = storageService.saveUserTestimonial({
-      customerName: name.trim(),
-      projectName: project.trim(),
-      city: city.trim() || 'Delhi NCR',
-      reviewText: reviewText.trim(),
-      rating,
-    });
-    setUserReviews((curr) => [saved, ...curr]);
-    setActiveIndex(0);
-    setName('');
-    setProject('');
-    setReviewText('');
-    setShowForm(false);
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/testimonials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: name.trim(),
+          projectName: project.trim(),
+          city: city.trim() || 'Noida',
+          reviewText: reviewText.trim(),
+          rating,
+        }),
+      });
+      if (res.ok) {
+        await refreshTestimonials();
+      } else {
+        const saved = storageService.saveUserTestimonial({
+          customerName: name.trim(),
+          projectName: project.trim(),
+          city: city.trim() || 'Noida',
+          reviewText: reviewText.trim(),
+          rating,
+        });
+        setLocalReviews((curr) => [saved, ...curr]);
+      }
+      setActiveIndex(0);
+      setName('');
+      setProject('');
+      setReviewText('');
+      setShowForm(false);
+    } catch {
+      const saved = storageService.saveUserTestimonial({
+        customerName: name.trim(),
+        projectName: project.trim(),
+        city: city.trim() || 'Noida',
+        reviewText: reviewText.trim(),
+        rating,
+      });
+      setLocalReviews((curr) => [saved, ...curr]);
+      setActiveIndex(0);
+      setName('');
+      setProject('');
+      setReviewText('');
+      setShowForm(false);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -86,13 +134,13 @@ export function TestimonialsCarousel({ showSubmitOption = false }: { showSubmitO
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold tracking-wider text-[#7048E8] uppercase">
-              Delhi NCR · Noida · Greater Noida · Yamuna Expressway
+              Noida · Greater Noida · Yamuna Expressway · Delhi
             </p>
             <h2 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-[#21165C]">
               What Our Customers Say
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-[#666579]">
-              Structured homeowner feedback slots across NCR corridors. Demo placeholders are clearly marked—never fabricated reviews.
+              Structured homeowner feedback slots across our primary corridors. Demo placeholders are clearly marked—never fabricated reviews.
             </p>
           </div>
           <div className="flex items-center gap-2.5 shrink-0">
@@ -155,9 +203,9 @@ export function TestimonialsCarousel({ showSubmitOption = false }: { showSubmitO
                 className="rounded-xl border border-[#EAE8F2] bg-white px-3.5 py-2.5 text-sm focus:border-[#7048E8] focus:outline-none"
               >
                 <option value="Noida">Noida</option>
-                <option value="Delhi NCR">Delhi NCR</option>
                 <option value="Greater Noida">Greater Noida</option>
                 <option value="Yamuna Expressway">Yamuna Expressway</option>
+                <option value="Delhi">Delhi</option>
               </select>
               <select
                 value={rating}

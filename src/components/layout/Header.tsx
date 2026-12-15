@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Menu, X, User, LogOut, MapPin } from 'lucide-react';
+import { ChevronDown, Menu, X, User, LogOut, MapPin, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { useAppContext } from '../../context/AppContext';
 
-const CITIES = ['New Delhi', 'Noida', 'Gurugram', 'Delhi NCR'] as const;
+const CITIES = ['Noida', 'Greater Noida', 'Yamuna Expressway', 'Delhi'] as const;
 
 interface DropdownGroup {
   label: string;
@@ -35,17 +35,36 @@ const DROPDOWNS: Record<'projects' | 'resources' | 'corporate', DropdownGroup> =
     label: 'Corporate',
     items: [
       { label: 'Corporate & Employee Circles', to: '/corporate', description: 'Group homebuying for organizations' },
-      { label: 'Contact Us', to: '/contact', description: 'New Delhi office & advisory desk' },
+      { label: 'Contact Us', to: '/contact', description: 'Delhi office & advisory desk' },
     ],
   },
 };
 
 export function Header() {
-  const { demoUser, signOutDemo, openAuthModal } = useAppContext();
+  const {
+    demoUser,
+    signOutDemo,
+    openAuthModal,
+    adminToken,
+    employeeToken,
+    siteContent,
+    cmsPreviewMode,
+    setCmsPreviewMode,
+    refreshSiteContent,
+  } = useAppContext();
+  const brandTitle = siteContent.brandName || 'Property Group Buying';
+  const navHome = siteContent.navHomeLabel || 'Home';
+  const navProjects = siteContent.navProjectsLabel || 'Projects';
+  const navInsights = siteContent.navInsightsLabel || 'Market Insights';
+  const navMembership = siteContent.navMembershipLabel || 'Membership';
+  const navResources = siteContent.navResourcesLabel || 'Resources';
+  const navCorporate = siteContent.navCorporateLabel || 'Corporate';
+  const signInLabel = siteContent.headerSignInLabel || 'Sign In';
+  const signUpLabel = siteContent.headerSignUpLabel || 'Sign Up';
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [cityOpen, setCityOpen] = useState(false);
-  const [selectedCity, setSelectedCity] = useState<string>('New Delhi');
+  const [selectedCity, setSelectedCity] = useState<string>('Noida');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>('projects');
   const dropdownTimerRef = useRef<number | null>(null);
@@ -87,8 +106,7 @@ export function Header() {
   const handleCitySelect = (city: string) => {
     setSelectedCity(city);
     setCityOpen(false);
-    const param = city === 'Delhi NCR' ? '' : `?city=${encodeURIComponent(city === 'New Delhi' ? 'Delhi' : city)}`;
-    navigate(`/properties${param}`);
+    navigate(`/properties?city=${encodeURIComponent(city)}`);
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -100,6 +118,29 @@ export function Header() {
 
   return (
     <>
+      {cmsPreviewMode && adminToken && (
+        <div className="bg-amber-400 px-4 py-1.5 text-center text-xs font-bold text-[#17162B] flex flex-wrap items-center justify-center gap-3">
+          <span>CMS DRAFT PREVIEW ACTIVE — Showing unpublished website edits only visible to Admin</span>
+          <button
+            type="button"
+            onClick={() => {
+              setCmsPreviewMode(false);
+              void refreshSiteContent(false);
+            }}
+            className="rounded-full bg-[#17162B] px-3 py-0.5 text-[11px] font-semibold text-white cursor-pointer"
+          >
+            Exit Preview
+          </button>
+          <Link to="/admin" className="underline font-bold">
+            Return to Admin CMS
+          </Link>
+        </div>
+      )}
+      {siteContent.announcementText && (
+        <div className="bg-[#21165C] px-4 py-2 text-center text-xs font-medium text-[#E6DFFF]">
+          {siteContent.announcementText}
+        </div>
+      )}
       <header
         className={`sticky top-0 z-40 w-full glass-nav transition-all duration-200 ${
           scrolled
@@ -112,27 +153,27 @@ export function Header() {
           className="h-[2.5px] w-full origin-left bg-gradient-to-r from-[#6846E8] via-[#7048E8] to-[#35208F]"
         />
 
-        <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8 py-1.5">
+        <div className="mx-auto flex min-h-[64px] sm:min-h-[68px] max-w-7xl items-center justify-between gap-1.5 sm:gap-4 px-2.5 min-[380px]:px-3.5 sm:px-6 lg:px-8 py-1.5">
           {/* Left: Brand Logo & Full Title */}
           <Link
             to="/"
-            className="flex min-w-0 items-center gap-2 sm:gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4"
-            aria-label="Property Group Buying Home"
+            className="flex min-w-0 items-center gap-1.5 min-[380px]:gap-2 sm:gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4"
+            aria-label={`${brandTitle} Home`}
           >
             <img
               src="/assets/aistudio/property_group_logo_png_03283e8b.png"
-              alt="Property Group Buying logo"
-              className="h-12 w-12 sm:h-13 sm:w-13 shrink-0 rounded-full object-contain ring-1 ring-[#EAE8F2]"
+              alt={`${brandTitle} logo`}
+              className="h-9 w-9 min-[380px]:h-11 min-[380px]:w-11 sm:h-13 sm:w-13 shrink-0 rounded-full object-contain ring-1 ring-[#EAE8F2]"
             />
-            <span className="font-display text-[13.5px] min-[400px]:text-[15px] sm:text-lg font-bold leading-tight tracking-tight text-[#21165C] whitespace-normal sm:whitespace-nowrap">
-              Property Group Buying
+            <span className="font-display text-[12.5px] min-[380px]:text-[14.5px] sm:text-lg font-bold leading-tight tracking-tight text-[#21165C] whitespace-normal sm:whitespace-nowrap">
+              {brandTitle}
             </span>
           </Link>
 
           {/* Center: Primary Navigation */}
           <nav className="hidden lg:flex items-center gap-5" aria-label="Primary Navigation">
             <NavLink to="/" end className={navLinkClass}>
-              Home
+              {navHome}
             </NavLink>
 
             {/* Projects Dropdown */}
@@ -147,7 +188,7 @@ export function Header() {
                 aria-expanded={openDropdown === 'projects'}
                 className="flex items-center gap-1 py-1.5 text-sm font-medium text-[#666579] hover:text-[#35208F] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               >
-                <span>Projects</span>
+                <span>{navProjects}</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform duration-150 ${
                     openDropdown === 'projects' ? 'rotate-180 text-[#7048E8]' : ''
@@ -161,7 +202,7 @@ export function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute left-0 top-full mt-2 w-72 rounded-2xl border border-[#EAE8F2] bg-white p-2 shadow-[0_18px_42px_-12px_rgba(33,22,92,0.18)]"
+                    className="glass-surface absolute left-0 top-full mt-2 w-72 p-2 shadow-[0_18px_42px_-12px_rgba(33,22,92,0.18)]"
                   >
                     {DROPDOWNS.projects.items.map((item) => (
                       <Link
@@ -181,11 +222,11 @@ export function Header() {
             </div>
 
             <NavLink to="/market-insights" className={navLinkClass}>
-              Market Insights
+              {navInsights}
             </NavLink>
 
             <NavLink to="/membership" className={navLinkClass}>
-              Membership
+              {navMembership}
             </NavLink>
 
             {/* Resources Dropdown */}
@@ -200,7 +241,7 @@ export function Header() {
                 aria-expanded={openDropdown === 'resources'}
                 className="flex items-center gap-1 py-1.5 text-sm font-medium text-[#666579] hover:text-[#35208F] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               >
-                <span>Resources</span>
+                <span>{navResources}</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform duration-150 ${
                     openDropdown === 'resources' ? 'rotate-180 text-[#7048E8]' : ''
@@ -214,7 +255,7 @@ export function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute left-0 top-full mt-2 w-72 rounded-2xl border border-[#EAE8F2] bg-white p-2 shadow-[0_18px_42px_-12px_rgba(33,22,92,0.18)]"
+                    className="glass-surface absolute left-0 top-full mt-2 w-72 p-2 shadow-[0_18px_42px_-12px_rgba(33,22,92,0.18)]"
                   >
                     {DROPDOWNS.resources.items.map((item) => (
                       <Link
@@ -245,7 +286,7 @@ export function Header() {
                 to="/corporate"
                 className="inline-flex items-center gap-1 rounded-full border border-[#EAE8F2] bg-[#F7F5FF] px-3.5 py-1.5 text-sm font-semibold text-[#35208F] hover:border-[#7048E8]/40 hover:bg-[#F0EDFF] transition-colors whitespace-nowrap"
               >
-                <span>Corporate</span>
+                <span>{navCorporate}</span>
                 <ChevronDown className="h-3.5 w-3.5 text-[#7048E8]" />
               </Link>
               <AnimatePresence>
@@ -255,7 +296,7 @@ export function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-[#EAE8F2] bg-white p-2 shadow-[0_18px_42px_-12px_rgba(33,22,92,0.18)]"
+                    className="glass-surface absolute right-0 top-full mt-2 w-72 p-2 shadow-[0_18px_42px_-12px_rgba(33,22,92,0.18)]"
                   >
                     {DROPDOWNS.corporate.items.map((item) => (
                       <Link
@@ -274,12 +315,35 @@ export function Header() {
               </AnimatePresence>
             </div>
 
+            {adminToken && (
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#21165C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#35208F] whitespace-nowrap shadow-xs"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                <span>Admin Panel</span>
+              </Link>
+            )}
+
+            {employeeToken && (
+              <Link
+                to="/employee"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#35208F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#21165C] whitespace-nowrap shadow-xs"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                <span>Employee Portal</span>
+              </Link>
+            )}
+
             {demoUser ? (
               <div className="flex items-center gap-2.5">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-[#21165C] whitespace-nowrap">
+                <Link
+                  to="/account"
+                  className="flex items-center gap-1.5 rounded-full border border-[#EAE8F2] bg-[#F7F5FF] px-3 py-1.5 text-sm font-semibold text-[#21165C] hover:border-[#7048E8]/40 whitespace-nowrap"
+                >
                   <User className="h-4 w-4 text-[#7048E8]" />
                   <span className="max-w-[100px] truncate">{demoUser.name}</span>
-                </span>
+                </Link>
                 <button
                   type="button"
                   onClick={signOutDemo}
@@ -296,33 +360,33 @@ export function Header() {
                   onClick={() => openAuthModal('signin')}
                   className="rounded-full border border-[#35208F]/25 bg-white px-4 py-1.5 text-sm font-semibold text-[#35208F] transition-colors hover:bg-[#F7F5FF] whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Sign In
+                  {signInLabel}
                 </button>
                 <button
                   type="button"
-                  onClick={() => openAuthModal('get-started')}
+                  onClick={() => openAuthModal('signup')}
                   className="rounded-full bg-purple-gradient px-4 py-1.5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(56,35,165,0.55)] transition-all hover:opacity-95 hover:-translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Get Started
+                  {signUpLabel}
                 </button>
               </>
             )}
           </div>
 
           {/* Right Controls: City Location Selector + Mobile Hamburger */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setCityOpen((o) => !o)}
                 aria-expanded={cityOpen}
                 aria-label="Select city"
-                className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs sm:text-sm font-medium text-[#21165C] hover:bg-[#F7F5FF] transition-colors cursor-pointer whitespace-nowrap"
+                className="flex min-h-[38px] items-center gap-1 rounded-full border border-[#EAE8F2]/80 bg-white/75 px-2 sm:px-2.5 py-1.5 text-[11px] min-[380px]:text-xs sm:text-sm font-medium text-[#21165C] hover:bg-[#F7F5FF] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <MapPin className="h-3.5 w-3.5 text-[#7048E8] shrink-0" />
-                <span>{selectedCity}</span>
+                <span className="max-w-[74px] min-[380px]:max-w-none truncate">{selectedCity}</span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 text-[#666579] transition-transform ${
+                  className={`h-3.5 w-3.5 text-[#666579] shrink-0 transition-transform ${
                     cityOpen ? 'rotate-180 text-[#7048E8]' : ''
                   }`}
                 />
@@ -458,41 +522,69 @@ export function Header() {
               </div>
 
               <div className="border-t border-[#EAE8F2] p-5 space-y-3 bg-white">
+                {adminToken && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#21165C] text-xs font-semibold text-white"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-[#C4B5FD]" />
+                    <span>Open Admin Dashboard</span>
+                  </Link>
+                )}
+                {employeeToken && (
+                  <Link
+                    to="/employee"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#35208F] text-xs font-semibold text-white"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-[#C4B5FD]" />
+                    <span>Open Employee Dashboard</span>
+                  </Link>
+                )}
                 {demoUser ? (
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-[#35208F]">
-                      Signed in: {demoUser.name}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={signOutDemo}
-                      className="min-h-[44px] px-3 text-sm font-medium text-[#666579] cursor-pointer"
-                    >
-                      Sign Out
-                    </button>
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <Link
+                        to="/account"
+                        onClick={() => setMobileOpen(false)}
+                        className="text-sm font-semibold text-[#35208F] underline underline-offset-4"
+                      >
+                        My Account ({demoUser.name})
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={signOutDemo}
+                        className="min-h-[44px] px-3 text-sm font-medium text-[#666579] cursor-pointer"
+                      >
+                        Sign Out
+                      </button>
+                    </div>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openAuthModal('signin');
-                    }}
-                    className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#35208F]/25 text-sm font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
-                  >
-                    Sign In
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        openAuthModal('signin');
+                      }}
+                      className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#35208F]/25 text-sm font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
+                    >
+                      Sign In
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        openAuthModal('signup');
+                      }}
+                      className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-purple-gradient text-sm font-semibold text-white shadow-sm cursor-pointer"
+                    >
+                      Sign Up
+                    </button>
+                  </>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    openAuthModal('get-started');
-                  }}
-                  className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-purple-gradient text-sm font-semibold text-white shadow-sm cursor-pointer"
-                >
-                  Get Started
-                </button>
               </div>
             </motion.aside>
           </div>

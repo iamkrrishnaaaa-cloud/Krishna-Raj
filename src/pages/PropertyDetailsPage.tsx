@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  ExternalLink,
   Heart,
   MapPin,
   Maximize2,
@@ -21,20 +22,88 @@ import { SAMPLE_PROPERTIES } from '../data/propertiesData';
 import { useAppContext } from '../context/AppContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { PropertyCard } from '../components/common/PropertyCard';
+import {
+  SmartRecommendationsSection,
+  getDefaultTierForPrice,
+} from '../components/common/SmartRecommendationsSection';
 import { LeadCaptureForm } from '../components/common/LeadCaptureForm';
+import { DeveloperLogo } from '../components/common/DeveloperLogo';
 import { getWhatsAppEnquiryUrl } from '../config/siteConfig';
 import { trackConversionEvent } from '../utils/analytics';
+import type { Property } from '../types';
+
+function buildSafeMapsUrls(property: Property): { embedUrl: string; openUrl: string } {
+  const fallbackQuery = `${property.name}, ${property.location}, ${property.city}`;
+  const raw = (property.googleMapsUrl || '').trim();
+  const defaultOpen = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fallbackQuery)}`;
+  const defaultEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(fallbackQuery)}&output=embed`;
+
+  if (!raw || !/^https?:\/\//i.test(raw)) {
+    return { embedUrl: defaultEmbed, openUrl: defaultOpen };
+  }
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    const isShortGoogleMap = host === 'maps.app.goo.gl' || host === 'goo.gl';
+    const isGoogleMapsHost =
+      host === 'maps.google.com' ||
+      host === 'www.google.com' ||
+      host === 'google.com' ||
+      host.endsWith('.google.com');
+
+    if (isShortGoogleMap) {
+      return { embedUrl: defaultEmbed, openUrl: parsed.toString() };
+    }
+    if (!isGoogleMapsHost) {
+      return { embedUrl: defaultEmbed, openUrl: defaultOpen };
+    }
+    if (parsed.pathname.includes('/embed') || parsed.searchParams.get('output') === 'embed') {
+      return { embedUrl: parsed.toString(), openUrl: parsed.toString() };
+    }
+    const qParam = parsed.searchParams.get('q') || parsed.searchParams.get('query');
+    if (qParam) {
+      return {
+        embedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(qParam)}&output=embed`,
+        openUrl: parsed.toString(),
+      };
+    }
+    const coordMatch = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (coordMatch) {
+      const coords = `${coordMatch[1]},${coordMatch[2]}`;
+      return {
+        embedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(coords)}&output=embed`,
+        openUrl: parsed.toString(),
+      };
+    }
+    return { embedUrl: defaultEmbed, openUrl: parsed.toString() };
+  } catch {
+    return { embedUrl: defaultEmbed, openUrl: defaultOpen };
+  }
+}
 
 export function PropertyDetailsPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { favorites, toggleFavorite, openEnquiryModal, openGroupJoinModal, properties, developers } =
+    useAppContext();
+  const catalog = properties.length > 0 ? properties : SAMPLE_PROPERTIES;
+
   const property = useMemo(
-    () => SAMPLE_PROPERTIES.find((p) => p.slug === slug) || SAMPLE_PROPERTIES[0],
-    [slug]
+    () => catalog.find((p) => p.slug === slug) || catalog[0] || SAMPLE_PROPERTIES[0],
+    [catalog, slug]
   );
+
+  const matchedDeveloper = developers.find(
+    (d) =>
+      d.id === property.developerId ||
+      d.name.toLowerCase() === property.developerName.toLowerCase()
+  );
+  const listingStatus =
+    property.listingStatus || (property.isFeatured ? 'Featured' : 'Available');
+  const mapsUrls = useMemo(() => buildSafeMapsUrls(property), [property]);
 
   useDocumentTitle(
     `${property.name} – ${property.location}`,
-    `Explore ${property.name} in ${property.location} with Property Group Buying. View sample floor plans, master plan checks, and active buyer group benefits.`,
+    `Explore ${property.name} in ${property.location} with Property Group Buying. View floor plans, master plan checks, Google Maps location, and active buyer group benefits.`,
     {
       breadcrumbs: [
         { name: 'Home', path: '/' },
@@ -44,7 +113,6 @@ export function PropertyDetailsPage() {
     }
   );
 
-  const { favorites, toggleFavorite, openEnquiryModal, openGroupJoinModal } = useAppContext();
   const isFav = favorites.includes(property.id);
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
@@ -55,7 +123,7 @@ export function PropertyDetailsPage() {
   const activePlan =
     property.floorPlans.find((fp) => fp.id === selectedFloorId) || property.floorPlans[0];
 
-  const relatedProperties = SAMPLE_PROPERTIES.filter((p) => p.id !== property.id).slice(0, 3);
+  const relatedProperties = catalog.filter((p) => p.id !== property.id).slice(0, 3);
 
   const prevImg = () =>
     setActiveImageIdx((i) => (i - 1 + property.images.length) % property.images.length);
@@ -77,10 +145,10 @@ export function PropertyDetailsPage() {
   };
 
   return (
-    <main className="py-10 lg:py-14 bg-[#F8F7FF]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <main className="py-8 sm:py-10 lg:py-14 bg-[#F8F7FF]">
+      <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
         {/* Back Breadcrumb */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-5 sm:mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/properties"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#35208F] hover:text-[#7048E8]"
@@ -89,32 +157,57 @@ export function PropertyDetailsPage() {
             <span>Back to All Properties</span>
           </Link>
           <span className="text-xs text-[#85839A]">
-            Sample Listing · Illustrative Data &amp; Pricing
+            {property.segment || 'Residential'} · {listingStatus}
           </span>
         </div>
 
         {/* Top Header */}
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-[#EAE8F2] pb-6">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#7048E8]">
-              {property.categoryLabel} · {property.developerName}
+        <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-[#EAE8F2] pb-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-[#7048E8]">
+              <span>{property.categoryLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span
+                className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                  listingStatus === 'Sold'
+                    ? 'bg-rose-100 text-rose-700'
+                    : listingStatus === 'Featured'
+                      ? 'bg-[#7048E8] text-white'
+                      : 'bg-emerald-100 text-emerald-700'
+                }`}
+              >
+                {listingStatus}
+              </span>
+              <span aria-hidden="true">·</span>
+              <DeveloperLogo
+                developerId={property.developerId}
+                developerName={property.developerName}
+                logoUrl={matchedDeveloper?.logoUrl}
+                variant="badge"
+              />
             </div>
-            <h1 className="mt-1 font-display text-3xl sm:text-5xl font-bold text-[#21165C]">
+            <h1 className="mt-2 font-display text-2xl min-[380px]:text-3xl sm:text-5xl font-bold text-[#21165C] leading-tight break-words">
               {property.name}
             </h1>
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-[#666579]">
-              <MapPin className="h-4 w-4 text-[#7048E8]" />
+            <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#666579]">
+              <MapPin className="h-4 w-4 shrink-0 text-[#7048E8]" />
               <span>{property.location}</span>
               <span aria-hidden="true">·</span>
               <span>{property.propertyType}</span>
+              {property.sizeLabel && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-semibold text-[#35208F]">{property.sizeLabel}</span>
+                </>
+              )}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => toggleFavorite(property.id)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#EAE8F2] bg-white px-4 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#EAE8F2] bg-white px-3.5 sm:px-4 py-2 text-xs font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
             >
               <Heart className={`h-4 w-4 ${isFav ? 'fill-[#7048E8] text-[#7048E8]' : ''}`} />
               <span>{isFav ? 'Shortlisted' : 'Shortlist'}</span>
@@ -122,7 +215,7 @@ export function PropertyDetailsPage() {
             <button
               type="button"
               onClick={handleDownloadBrochure}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#EAE8F2] bg-white px-4 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#EAE8F2] bg-white px-3.5 sm:px-4 py-2 text-xs font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer"
             >
               <Download className="h-4 w-4" />
               <span>Download Brochure</span>
@@ -130,7 +223,7 @@ export function PropertyDetailsPage() {
             <button
               type="button"
               onClick={() => openGroupJoinModal(property.name)}
-              className="rounded-xl bg-purple-gradient px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+              className="min-h-[42px] rounded-xl bg-purple-gradient px-5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
             >
               Join Group
             </button>
@@ -205,6 +298,25 @@ export function PropertyDetailsPage() {
                   </button>
                 ))}
               </div>
+
+              {property.videos && property.videos.length > 0 && (
+                <div className="mt-6 space-y-3">
+                  <h3 className="font-display text-lg font-bold text-[#21165C]">
+                    Project Walkthrough Videos
+                  </h3>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {property.videos.map((vidUrl, idx) => (
+                      <video
+                        key={vidUrl + idx}
+                        src={vidUrl}
+                        controls
+                        preload="metadata"
+                        className="w-full rounded-2xl border border-[#EAE8F2] bg-black aspect-video"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Project Overview & Group Benefits */}
@@ -360,6 +472,41 @@ export function PropertyDetailsPage() {
                 ))}
               </div>
             </section>
+
+            {/* Google Maps Location */}
+            <section className="rounded-2xl border border-[#EAE8F2] bg-white p-6 sm:p-8 space-y-4 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-[#21165C]">
+                    <MapPin className="h-5 w-5 text-[#7048E8]" />
+                    <h2 className="font-display text-2xl font-bold">
+                      Project Location &amp; Google Maps
+                    </h2>
+                  </div>
+                  <p className="mt-1 text-xs sm:text-sm text-[#666579]">
+                    {property.location}, {property.city}
+                  </p>
+                </div>
+                <a
+                  href={mapsUrls.openUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAE8F2] bg-[#F8F7FF] px-3.5 py-2 text-xs font-semibold text-[#35208F] hover:bg-[#F0EDFF]"
+                >
+                  <span>Open in Google Maps</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-[#EAE8F2] bg-[#F8F7FF]">
+                <iframe
+                  title={`Google Map for ${property.name}`}
+                  src={mapsUrls.embedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="h-64 sm:h-80 w-full border-0"
+                />
+              </div>
+            </section>
           </div>
 
           {/* Right 4 cols: Actions + Validated Enquiry Form */}
@@ -446,10 +593,21 @@ export function PropertyDetailsPage() {
           </aside>
         </div>
 
+        {/* Smart Budget-Matched Recommendations */}
+        <div className="mt-14">
+          <SmartRecommendationsSection
+            compact={true}
+            excludePropertyId={property.id}
+            defaultBudgetTier={getDefaultTierForPrice(property.startingPriceCr)}
+            heading="Smart Budget-Matched Recommendations"
+            subtitle={`Active group-buying alternatives aligned with ${property.startingPriceLabel} target pricing across Noida, Greater Noida, Yamuna Expressway & Delhi.`}
+          />
+        </div>
+
         {/* Related Properties */}
-        <section className="mt-16 border-t border-[#EAE8F2] pt-12">
+        <section className="mt-10 border-t border-[#EAE8F2] pt-10">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#21165C]">
-            Related Sample Residences
+            More Active Group Projects
           </h2>
           <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
             {relatedProperties.map((rel) => (

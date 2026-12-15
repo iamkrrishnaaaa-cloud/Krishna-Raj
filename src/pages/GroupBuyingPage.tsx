@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Calendar, CheckCircle2, MapPin, Users } from 'lucide-react';
 import { motion } from 'motion/react';
 import { GROUP_OPPORTUNITIES } from '../data/platformData';
+import { LeadCaptureForm } from '../components/common/LeadCaptureForm';
 import { useAppContext } from '../context/AppContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { storageService } from '../services/storageService';
@@ -136,7 +137,7 @@ export function GroupBuyingPage() {
                   <button
                     type="button"
                     onClick={() => openGroupJoinModal(group.projectName)}
-                    className="flex-1 min-h-[42px] rounded-xl bg-purple-gradient px-4 py-2.5 text-xs font-semibold text-white hover:opacity-95 shadow-sm cursor-pointer whitespace-nowrap"
+                    className="w-full min-[420px]:w-auto flex-1 min-h-[44px] rounded-xl bg-purple-gradient px-4 py-2.5 text-xs font-semibold text-white hover:opacity-95 shadow-sm cursor-pointer whitespace-nowrap"
                   >
                     Join This Group
                   </button>
@@ -149,9 +150,9 @@ export function GroupBuyingPage() {
                         heading: `Request Information: ${group.projectName}`,
                       })
                     }
-                    className="min-h-[42px] rounded-xl border border-[#EAE8F2] bg-white px-4 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer whitespace-nowrap"
+                    className="flex-1 min-[420px]:flex-none min-h-[44px] rounded-xl border border-[#EAE8F2] bg-white px-4 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer whitespace-nowrap"
                   >
-                    Request Information
+                    Request Info
                   </button>
                   <button
                     type="button"
@@ -162,7 +163,7 @@ export function GroupBuyingPage() {
                         heading: `Book Site Visit: ${group.projectName}`,
                       })
                     }
-                    className="min-h-[42px] rounded-xl border border-[#EAE8F2] bg-white px-4 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer whitespace-nowrap"
+                    className="flex-1 min-[420px]:flex-none min-h-[44px] rounded-xl border border-[#EAE8F2] bg-white px-4 py-2.5 text-xs font-semibold text-[#35208F] hover:bg-[#F7F5FF] cursor-pointer whitespace-nowrap"
                   >
                     Book Site Visit
                   </button>
@@ -171,6 +172,48 @@ export function GroupBuyingPage() {
             );
           })}
         </div>
+
+        {/* Dedicated Group Property Buying Enquiry Form */}
+        <section
+          id="group-enquiry-form"
+          className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12 items-start"
+        >
+          <div className="lg:col-span-5 space-y-4">
+            <p className="text-xs font-semibold tracking-wider text-[#7048E8] uppercase">
+              Group Property Buying Desk
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#21165C]">
+              Submit a Group Buying Enquiry
+            </h2>
+            <p className="text-sm leading-relaxed text-[#666579]">
+              Share your name, phone, email, budget range, preferred location, and investment requirements. Our advisory team matches you into a verified 3–7 buyer group cohort and delivers a full summary directly to our business desk.
+            </p>
+            <div className="glass-card p-5 space-y-2.5 text-xs text-[#666579]">
+              <div className="font-semibold text-[#21165C]">What happens next:</div>
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7048E8] mt-0.5" />
+                <span>Instant registration &amp; email notification to jasronrealestate@gmail.com</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7048E8] mt-0.5" />
+                <span>Priority matching with 3–7 verified buyers in your preferred corridor</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7048E8] mt-0.5" />
+                <span>Individual Builder-Buyer Agreement with collective group terms</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="glass-card lg:col-span-7 p-6 sm:p-8 shadow-2xs">
+            <LeadCaptureForm
+              leadSource="group-buying"
+              emailRequired={true}
+              defaultRequirements="Interested in joining an active 3–7 buyer group cohort."
+              submitLabel="Submit Group Buying Enquiry"
+            />
+          </div>
+        </section>
 
         {/* User's Local Demo Registrations */}
         {savedDemoJoins.length > 0 && (

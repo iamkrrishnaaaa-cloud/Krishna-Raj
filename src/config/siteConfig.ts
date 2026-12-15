@@ -34,10 +34,10 @@ export const SITE_CONFIG = {
     isPhoneConfigured: Boolean(normalizedPhoneDigits),
   },
   membership: {
-    feeAmountInr: 1000,
+    feeAmountInr: 1100,
     feeCurrency: 'INR',
-    illustrativeFeeLabel: '₹1,000',
-    feeFrequencyNote: 'One-time membership fee (₹1,000 INR)',
+    illustrativeFeeLabel: '₹1,100',
+    feeFrequencyNote: 'One-time membership payment (₹1,100 INR)',
   },
   images: {
     hero: '/src/assets/images/hero_luxury_residences_1796213400484.jpg',

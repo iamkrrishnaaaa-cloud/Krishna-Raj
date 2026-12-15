@@ -82,7 +82,7 @@ export function EMICalculatorWidget({ compactHeading = false }: { compactHeading
       return {
         image: SITE_CONFIG.images.luxuryHero,
         tier: 'Premium 3 BHK Group Inventory',
-        subtitle: 'Typical 3 BHK residential apartments across Noida & NCR corridors.',
+        subtitle: 'Typical 3 BHK residential apartments across Noida, Greater Noida & Delhi.',
         to: '/properties?propertyType=3+BHK',
       };
     }
@@ -97,7 +97,7 @@ export function EMICalculatorWidget({ compactHeading = false }: { compactHeading
     return {
       image: SITE_CONFIG.images.luxuryLiving,
       tier: 'Flagship Sky Suites & Penthouses',
-      subtitle: 'Ultra-luxury residences along Noida Expressway & Gurugram.',
+      subtitle: 'Ultra-luxury residences across Noida, Greater Noida & Delhi.',
       to: '/properties?propertyType=5+BHK',
     };
   }, [loanAmount]);
@@ -134,8 +134,8 @@ export function EMICalculatorWidget({ compactHeading = false }: { compactHeading
         </div>
       )}
 
-      <div className="glass-card overflow-hidden rounded-3xl p-6 sm:p-10 shadow-[0_14px_40px_-14px_rgba(33,22,92,0.12)]">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+      <div className="glass-card overflow-hidden rounded-3xl p-4 min-[380px]:p-6 sm:p-10 shadow-[0_14px_40px_-14px_rgba(33,22,92,0.12)]">
+        <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:items-center">
           {/* Left: Interactive Range Sliders + Quick Presets */}
           <div className="space-y-6 lg:col-span-6">
             {/* Quick Loan Presets */}
@@ -299,7 +299,7 @@ export function EMICalculatorWidget({ compactHeading = false }: { compactHeading
                   initial={{ opacity: 0.7, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.2 }}
-                  className="mt-1 font-mono text-3xl sm:text-[2.15rem] font-extrabold tracking-tight text-[#21165C] tabular-nums"
+                  className="mt-1 font-mono text-2xl min-[380px]:text-3xl sm:text-[2.15rem] font-extrabold tracking-tight text-[#21165C] tabular-nums"
                 >
                   {formatINR(emi)}
                 </motion.span>
@@ -307,22 +307,22 @@ export function EMICalculatorWidget({ compactHeading = false }: { compactHeading
             </div>
 
             {/* Bottom 3-Column Financial Totals */}
-            <div className="mt-7 grid w-full grid-cols-1 gap-4 sm:grid-cols-3 border-t border-[#EAE8F2] pt-5 text-center sm:text-left">
+            <div className="mt-7 grid w-full grid-cols-1 gap-3.5 min-[420px]:grid-cols-3 border-t border-[#EAE8F2] pt-5 text-center sm:text-left">
               <div>
-                <span className="block text-xs text-[#666579]">Interest Amount</span>
-                <span className="mt-1 block font-mono text-base sm:text-lg font-bold text-[#7048E8] tabular-nums">
+                <span className="block text-[11px] sm:text-xs text-[#666579]">Interest Amount</span>
+                <span className="mt-1 block font-mono text-sm min-[420px]:text-base sm:text-lg font-bold text-[#7048E8] tabular-nums">
                   {formatINR(totalInterest)}
                 </span>
               </div>
               <div>
-                <span className="block text-xs text-[#666579]">Principal Amount</span>
-                <span className="mt-1 block font-mono text-base sm:text-lg font-bold text-[#35208F] tabular-nums">
+                <span className="block text-[11px] sm:text-xs text-[#666579]">Principal Amount</span>
+                <span className="mt-1 block font-mono text-sm min-[420px]:text-base sm:text-lg font-bold text-[#35208F] tabular-nums">
                   {formatINR(loanAmount)}
                 </span>
               </div>
               <div>
-                <span className="block text-xs text-[#666579]">Total Payable Amount</span>
-                <span className="mt-1 block font-mono text-base sm:text-lg font-bold text-[#21165C] tabular-nums">
+                <span className="block text-[11px] sm:text-xs text-[#666579]">Total Payable Amount</span>
+                <span className="mt-1 block font-mono text-sm min-[420px]:text-base sm:text-lg font-bold text-[#21165C] tabular-nums">
                   {formatINR(totalPayment)}
                 </span>
               </div>
